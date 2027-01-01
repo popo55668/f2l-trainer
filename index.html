@@ -1,0 +1,2808 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1020" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="F2L Trainer" />
+  <title>F2L 四槽全能訓練器 · All 41 Cases × 4 Slots</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-elev: #131b31;
+      --bg-card: #19233f;
+      --bg-hover: #212e52;
+      --border: #2a3963;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --good: #22c55e;
+      --warn: #f59e0b;
+      --bad: #f43f5e;
+      --radius: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 15% 0%, #162244 0%, var(--bg) 52%);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    /* Top bar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(11, 16, 32, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.08rem;
+      letter-spacing: 0.2px;
+    }
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06101f;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+    }
+    .mode-switch {
+      display: flex;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 4px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 13px;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .mode-btn.active {
+      background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(129,140,248,0.26));
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px rgba(56,189,248,0.45);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons & toggles */
+    .btn {
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { background: var(--bg-hover); border-color: #415892; }
+    .btn.primary {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      border-color: transparent;
+      color: #fff;
+    }
+    .btn.primary:hover { filter: brightness(1.1); }
+    .btn.danger { color: #fda4af; border-color: rgba(244,63,94,0.35); }
+    .btn.danger:hover { background: rgba(244,63,94,0.16); }
+    .btn.star-on {
+      background: rgba(250, 204, 21, 0.16);
+      border-color: rgba(250, 204, 21, 0.6);
+      color: #fde047;
+    }
+    .btn.star-on:hover { background: rgba(250, 204, 21, 0.24); }
+
+    .bookmark-box {
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+      background: rgba(250, 204, 21, 0.07);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      border-radius: 10px;
+      padding: 9px 10px;
+      margin-bottom: 10px;
+    }
+    .bookmark-box.has-items { display: flex; }
+    .bookmark-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: #fde047;
+    }
+    .bookmark-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .bookmark-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: #10172b;
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      color: #fef08a;
+      padding: 2px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .bookmark-chip:hover { border-color: #fde047; background: rgba(250, 204, 21, 0.14); }
+
+    .btn.sm { padding: 4px 9px; font-size: 0.78rem; border-radius: 7px; }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s;
+    }
+    .toggle-pill input { accent-color: var(--accent); margin: 0; cursor: pointer; }
+    .toggle-pill.on {
+      color: var(--text);
+      border-color: rgba(56,189,248,0.5);
+      background: rgba(56,189,248,0.1);
+    }
+
+    /* Main Layout */
+    .layout {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 16px 18px 36px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(360px, 0.95fr);
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 1060px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: rgba(19, 27, 49, 0.9);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.28);
+    }
+
+    /* Training Arena */
+    .arena {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .options-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .options-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .focus-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, rgba(244,63,94,0.14), rgba(245,158,11,0.12));
+      border: 1px solid rgba(244,63,94,0.5);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+    .focus-banner.active { display: flex; }
+    .focus-info {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .focus-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #fecdd3;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .focus-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .focus-chip {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(244,63,94,0.42);
+      color: #fda4af;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .focus-chip.current {
+      background: rgba(244,63,94,0.28);
+      color: #fff;
+      border-color: #fb7185;
+    }
+
+    .scramble-card {
+      background: linear-gradient(180deg, #17213d 0%, #121a30 100%);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 16px 18px;
+      text-align: center;
+    }
+    .scramble-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .scramble-text {
+      font-family: var(--mono);
+      font-size: clamp(1.3rem, 2.5vw, 1.95rem);
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #f8fafc;
+      word-spacing: 6px;
+      min-height: 2.3rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .scramble-sub {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Timer & Visual Row */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: stretch;
+    }
+    .stage-grid.no-preview {
+      grid-template-columns: 1fr;
+    }
+    .stage-grid.no-preview .visual-box {
+      display: none;
+    }
+    @media (max-width: 720px) {
+      .stage-grid { grid-template-columns: 1fr; }
+    }
+
+    .timer-box {
+      background: radial-gradient(circle at 50% 35%, rgba(56,189,248,0.08), rgba(11,16,32,0.75));
+      border: 2px dashed var(--border);
+      border-radius: 14px;
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: none;
+      transition: border-color 0.12s, background 0.12s;
+      min-height: 220px;
+      position: relative;
+    }
+    .timer-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .action-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .action-strip .btn {
+      justify-content: center;
+      padding: 8px 6px;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+    .timer-box.holding {
+      border-color: var(--warn);
+      background: rgba(245, 158, 11, 0.08);
+    }
+    .timer-box.ready {
+      border-color: var(--good);
+      background: rgba(34, 197, 94, 0.1);
+    }
+    .timer-box.running {
+      border-style: solid;
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.09);
+    }
+    .timer-digits {
+      font-family: var(--mono);
+      font-size: clamp(2.8rem, 6vw, 4.4rem);
+      font-weight: 800;
+      letter-spacing: -1px;
+      color: var(--text);
+      line-height: 1.05;
+    }
+    .timer-box.holding .timer-digits { color: var(--warn); }
+    .timer-box.ready .timer-digits { color: var(--good); }
+    .timer-hint {
+      margin-top: 10px;
+      font-size: 0.83rem;
+      color: var(--muted);
+      text-align: center;
+    }
+    .kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: #e2e8f0;
+    }
+    .stage-controls {
+      margin-top: 14px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* Cube Visual Box */
+    .visual-box {
+      background: #10172b;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-width: 295px;
+    }
+    .visual-pair {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .visual-caption {
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: space-between;
+      width: 100%;
+    }
+    .view-tabs {
+      display: flex;
+      gap: 4px;
+    }
+    .view-tab {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 6px;
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      cursor: pointer;
+    }
+    .view-tab.active {
+      color: var(--text);
+      border-color: var(--accent);
+      background: rgba(56,189,248,0.16);
+    }
+
+    /* Solution / Reveal Box */
+    .reveal-card {
+      background: #111930;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 14px 16px;
+    }
+    .reveal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .badges {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+    .badge.case { background: rgba(56,189,248,0.16); color: #7dd3fc; border-color: rgba(56,189,248,0.4); }
+    .badge.slot { background: rgba(129,140,248,0.18); color: #c7d2fe; border-color: rgba(129,140,248,0.4); }
+    .badge.eo-good { background: rgba(34,197,94,0.15); color: #86efac; border-color: rgba(34,197,94,0.4); }
+    .badge.eo-bad { background: rgba(244,63,94,0.16); color: #fda4af; border-color: rgba(244,63,94,0.4); }
+    .badge.auf { background: rgba(245,158,11,0.16); color: #fcd34d; border-color: rgba(245,158,11,0.4); }
+
+    .alg-list {
+      display: grid;
+      gap: 7px;
+    }
+    .alg-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 12px;
+      flex-wrap: wrap;
+    }
+    .alg-seq {
+      font-family: var(--mono);
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .alg-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+    }
+    .tag-rf {
+      background: rgba(34,197,94,0.15);
+      color: #86efac;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+    .tag-rot {
+      background: rgba(245,158,11,0.15);
+      color: #fcd34d;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+    .tag-cancel {
+      color: #7dd3fc;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+    }
+    .hidden-placeholder {
+      text-align: center;
+      padding: 14px 8px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    /* Right Panel Tabs */
+    .side-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .side-tab {
+      flex: 1;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .side-tab.active {
+      background: linear-gradient(135deg, rgba(56,189,248,0.2), rgba(129,140,248,0.24));
+      color: var(--text);
+      border-color: rgba(56,189,248,0.55);
+    }
+
+    /* Presets */
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .preset-btn {
+      background: #141f3a;
+      border: 1px solid #304474;
+      color: #cbd5e1;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 0.77rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .preset-btn:hover {
+      border-color: var(--accent);
+      color: #fff;
+      background: rgba(56,189,248,0.14);
+    }
+    .preset-btn.highlight {
+      border-color: rgba(56,189,248,0.55);
+      background: rgba(56,189,248,0.12);
+      color: #bae6fd;
+    }
+
+    .preset-btn.custom {
+      border-color: rgba(56,189,248,0.45);
+      background: rgba(56,189,248,0.1);
+      color: #bae6fd;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .preset-del {
+      opacity: 0.7;
+      font-weight: 800;
+      padding: 0 2px;
+      border-radius: 4px;
+    }
+    .preset-del:hover { opacity: 1; color: #fda4af; }
+
+    .slot-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: #10172b;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      font-size: 0.78rem;
+    }
+
+    /* Case Grid */
+    .cases-scroll {
+      max-height: calc(100vh - 290px);
+      min-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .cases-scroll::-webkit-scrollbar { width: 6px; }
+    .cases-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 99px; }
+
+    .subgroup-block { margin-bottom: 14px; }
+    .subgroup-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+      padding: 4px 2px;
+      border-bottom: 1px solid rgba(42, 57, 99, 0.7);
+    }
+    .subgroup-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .case-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 7px;
+    }
+    .case-card {
+      background: #111930;
+      border: 1px solid #243257;
+      border-radius: 10px;
+      padding: 7px 6px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.14s;
+    }
+    .case-card.has-selected {
+      border-color: rgba(56,189,248,0.65);
+      background: rgba(56,189,248,0.08);
+    }
+    .case-card-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+    .case-num {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .case-avg {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+    .case-mini-svg {
+      cursor: pointer;
+      display: block;
+    }
+    .slot-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 3px;
+      width: 100%;
+    }
+    .slot-pill {
+      border: 1px solid #2a3963;
+      background: #0d1426;
+      color: #64748b;
+      border-radius: 5px;
+      font-size: 0.64rem;
+      font-weight: 700;
+      padding: 3px 0;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .slot-pill:hover { border-color: #64748b; color: #cbd5e1; }
+    .slot-pill.on {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    /* Stats tab */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .kpi {
+      background: #10172b;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 8px;
+      text-align: center;
+    }
+    .kpi-val {
+      font-family: var(--mono);
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .kpi-lbl { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+    .slot-bars {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+    .slot-stat {
+      background: #10172b;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px;
+      text-align: center;
+    }
+    .slot-stat-name { font-size: 0.74rem; font-weight: 700; color: #c7d2fe; }
+    .slot-stat-time { font-family: var(--mono); font-size: 0.96rem; font-weight: 800; margin-top: 2px; }
+    .slot-stat-cnt { font-size: 0.68rem; color: var(--muted); }
+
+    .weak-list, .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 250px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .stat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #10172b;
+      border: 1px solid #223055;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      gap: 8px;
+    }
+    .section-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin: 10px 0 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .empty-msg {
+      color: var(--muted);
+      font-size: 0.82rem;
+      text-align: center;
+      padding: 18px 8px;
+      background: #10172b;
+      border-radius: 9px;
+      border: 1px dashed var(--border);
+    }
+
+    .recognition-tip {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(56,189,248,0.08);
+      border: 1px solid rgba(56,189,248,0.28);
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+    .recognition-tip strong { color: #7dd3fc; }
+
+    /* Mobile Settings Toggle & Bottom Navigation */
+    .mobile-opts-toggle {
+      display: none;
+      width: 100%;
+      justify-content: space-between;
+      align-items: center;
+      background: #10172b;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      background: rgba(11, 16, 32, 0.96);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .mobile-nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 7px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .mobile-nav-btn .nav-ico { font-size: 1.15rem; line-height: 1.1; }
+    .mobile-nav-btn.active {
+      background: rgba(56,189,248,0.16);
+      color: #7dd3fc;
+      box-shadow: inset 0 0 0 1px rgba(56,189,248,0.4);
+    }
+
+    @media (max-width: 820px) {
+      header {
+        padding: 8px 12px;
+        gap: 8px;
+      }
+      .brand { font-size: 0.96rem; gap: 6px; }
+      .brand-badge { display: none; }
+      .header-actions { width: 100%; justify-content: space-between; display: none; }
+      .mode-btn { padding: 6px 10px; font-size: 0.8rem; }
+
+      .layout {
+        padding: 10px 10px calc(84px + env(safe-area-inset-bottom, 0px));
+        gap: 10px;
+      }
+      .panel { padding: 12px; border-radius: 12px; }
+
+      /* Tab-switched panels on mobile */
+      body[data-mobile-tab="practice"] #sidePanel { display: none; }
+      body[data-mobile-tab="select"] #arenaPanel { display: none; }
+      body[data-mobile-tab="stats"] #arenaPanel { display: none; }
+      #sidePanel .side-tabs { display: none; }
+
+      .mobile-nav { display: grid; }
+      .mobile-opts-toggle { display: flex; }
+      .options-bar {
+        display: none;
+        padding: 10px;
+        background: #10172b;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+      }
+      .options-bar.mobile-open { display: flex; }
+      .options-bar .desktop-quick-btns { display: none; }
+      .toggle-pill { padding: 7px 11px; font-size: 0.82rem; }
+
+      .scramble-card { padding: 12px 12px; }
+      .scramble-text { font-size: 1.38rem; word-spacing: 5px; line-height: 1.5; }
+      .scramble-sub { display: none; }
+
+      .timer-box {
+        min-height: 225px;
+        padding: 26px 12px;
+      }
+      .timer-digits { font-size: 4.1rem; }
+      .timer-hint { font-size: 0.82rem; }
+
+      .action-strip { gap: 6px; }
+      .action-strip .btn { padding: 11px 4px; font-size: 0.82rem; border-radius: 10px; }
+
+      .visual-box { min-width: 0; width: 100%; padding: 10px; }
+      .cases-scroll { max-height: none; min-height: 0; overflow-y: visible; padding-right: 0; }
+      .case-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .case-card { padding: 9px 8px 8px; }
+      .slot-pill { padding: 7px 0; font-size: 0.75rem; border-radius: 6px; }
+      .preset-btn { padding: 8px 10px; font-size: 0.8rem; }
+      .kpi-grid, .slot-bars { grid-template-columns: repeat(2, 1fr); }
+      .weak-list, .history-list { max-height: 360px; }
+      .kbd { display: none; }
+    }
+  </style>
+</head>
+<body data-mobile-tab="practice">
+  <header>
+    <div class="brand">
+      <span>F2L 四槽訓練器</span>
+      <span class="brand-badge">41 CASES × 4 SLOTS</span>
+    </div>
+    <div class="mode-switch" role="tablist">
+      <button class="mode-btn active" id="modeTimerBtn" onclick="setMode('timer')">⏱️ 實轉計時</button>
+      <button class="mode-btn" id="modeFlashBtn" onclick="setMode('flash')">⚡ 看圖秒認</button>
+    </div>
+    <div class="header-actions">
+      <span id="poolBadge" style="font-size:0.8rem;color:var(--muted);">已選題池：0 組</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- LEFT: TRAINING ARENA -->
+    <section class="panel arena" id="arenaPanel">
+      <button class="mobile-opts-toggle" id="mobileOptsToggle" onclick="toggleMobileOpts()">
+        <span>⚙️ 訓練選項（AUF / 複雜打亂 / 預覽）</span>
+        <span id="mobileOptsSummary" style="color:var(--accent);font-size:0.76rem;">展開 ▾</span>
+      </button>
+
+      <div class="options-bar" id="optionsBar">
+        <div class="options-group">
+          <label class="toggle-pill on" id="pillAuf" title="在打亂尾端隨機加上 U / U' / U2，模擬實戰角塊不在槽位上方">
+            <input type="checkbox" id="optRandomAuf" checked /> Random AUF
+          </label>
+          <label class="toggle-pill" id="pillComplex" title="開啟較長且每次隨機變化的防猜打亂（前後雙向混淆），避免練久了靠讀打亂猜出是哪一題">
+            <input type="checkbox" id="optComplexScramble" /> 複雜防猜打亂
+          </label>
+          <label class="toggle-pill on" id="pillBlind" title="計時停止前隱藏題號與公式，強迫真正辨識">
+            <input type="checkbox" id="optBlindLabel" checked /> 盲測隱藏題號
+          </label>
+          <label class="toggle-pill" id="pillWeak" title="平均秒數較慢或沒練過的槽位會提高出現機率">
+            <input type="checkbox" id="optSmartWeight" /> 弱點加權出題
+          </label>
+          <label class="toggle-pill on" id="pillHidePrev" title="實轉計時模式下隱藏 3D 與俯視魔方圖，避免轉打亂時不小心偷看到答案">
+            <input type="checkbox" id="optHidePreview" checked /> 隱藏魔方預覽
+          </label>
+          <label class="toggle-pill" id="pillLL" title="顯示頂層雜亂黃色塊（更貼近實戰眼力考驗）">
+            <input type="checkbox" id="optShowLL" /> 顯示頂層雜色
+          </label>
+        </div>
+        <div class="options-group desktop-quick-btns">
+          <button class="btn sm" onclick="nextCase()" title="換下一題 (快捷鍵 N 或 →)">⏭ 下一題 (N)</button>
+          <button class="btn sm" onclick="toggleReveal()" title="顯示/隱藏提示與公式 (快捷鍵 H)">💡 提示 (H)</button>
+        </div>
+      </div>
+
+      <!-- Weakest Focus Mode Banner -->
+      <div class="focus-banner" id="focusBanner">
+        <div class="focus-info">
+          <div class="focus-title" id="focusBannerTitle">🎯 弱點專練模式中</div>
+          <div class="focus-chips" id="focusChips"></div>
+        </div>
+        <button class="btn sm primary" onclick="exitWeakFocus()">↩ 取消專練，還原原本題池</button>
+      </div>
+
+      <!-- Scramble Box (shown in Timer mode) -->
+      <div class="scramble-card" id="scrambleCard">
+        <div class="scramble-label">
+          <span id="scrambleModeLabel">極短順手打亂（白底綠前 · 0 個 B 轉）</span>
+          <span id="scrambleMeta"></span>
+        </div>
+        <div class="scramble-text" id="scrambleText">請先在右側勾選至少一個 Case 與槽位</div>
+        <div class="scramble-sub" id="scrambleSub">
+          <span>保持前兩層復原直接照轉即可（不需先復原頂層 OLL/PLL）</span>
+        </div>
+      </div>
+
+      <!-- Stage: Timer + Cube Visuals -->
+      <div class="stage-grid" id="stageGrid">
+        <div class="timer-col">
+          <div class="timer-box" id="timerBox">
+            <div class="timer-digits" id="timerDigits">0.00</div>
+            <div class="timer-hint" id="timerHint">
+              長按計時區 / <span class="kbd">Space</span> 變綠 → 放開計時 → 解完點擊或按鍵停錶
+            </div>
+          </div>
+          <div class="action-strip">
+            <button class="btn" onclick="nextCase()" title="換下一題 (N)">⏭ 下一題</button>
+            <button class="btn" onclick="toggleReveal()" title="顯示/隱藏答案 (H)">💡 提示</button>
+            <button class="btn" onclick="retrySameCase()" title="重練本題 (R)">🔁 重練</button>
+            <button class="btn danger" onclick="deleteLastSolve()" title="刪除上筆紀錄 (Del)">🗑 刪上筆</button>
+          </div>
+        </div>
+
+        <div class="visual-box">
+          <div class="visual-caption">
+            <span id="visualTitle">魔方狀態預覽</span>
+            <div class="view-tabs">
+              <button class="view-tab active" id="viewFrontBtn" onclick="setIsoAngle('front')">FR</button>
+              <button class="view-tab" id="viewLeftBtn" onclick="setIsoAngle('left')">FL</button>
+              <button class="view-tab" id="viewBrBtn" onclick="setIsoAngle('br')">BR</button>
+              <button class="view-tab" id="viewBackBtn" onclick="setIsoAngle('back')">BL</button>
+            </div>
+          </div>
+          <div class="visual-pair">
+            <div id="isoCubeWrap" title="3D 等角魔方視圖"></div>
+            <div id="topMapWrap" title="全角度頂層 + 四槽位戰術俯視圖（一眼看清前後左右四個槽）"></div>
+          </div>
+          <div style="font-size:0.71rem;color:var(--muted);text-align:center;">
+            右圖外圈＝頂層四側貼紙，四角虛線框＝四個 F2L 槽位（亮框為目標空槽）
+          </div>
+        </div>
+      </div>
+
+      <!-- Reveal / Solution Panel -->
+      <div class="reveal-card">
+        <div class="reveal-header">
+          <div class="badges" id="revealBadges">
+            <span style="font-size:0.84rem;color:var(--muted);">解答與 SpeedCubeDB 公式</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn sm" id="bookmarkBtn" style="display:none;" onclick="toggleDisplayedBookmark()" title="將這題 (Case × 槽位) 存進待練收藏清單 (快捷鍵 B)">☆ 收藏這題 (B)</button>
+            <button class="btn sm" id="revealToggleBtn" onclick="toggleReveal()">👁 展開答案</button>
+          </div>
+        </div>
+        <div id="revealBody">
+          <div class="hidden-placeholder">完成計時後自動顯示，或按 <span class="kbd">H</span> 立即查看解答、EO 與最佳起手 AUF。</div>
+        </div>
+      </div>
+
+      <div class="recognition-tip" id="quickTipBox">
+        <strong>💡 F2L 通用判斷提示（EO）：</strong>
+        邊塊在頂層時看頂面色、在槽內時看前/後面色——<strong>綠／藍（好邊 Good EO）</strong>可用純 &lt;R,U&gt;／&lt;L,U&gt; 無轉體解；<strong>紅／橘（壞邊 Bad EO）</strong>則需要 Rotation-Free 特殊公式（雙層轉／F 轉）或轉體。<br />
+        <span style="color:var(--muted);">快捷鍵：<span class="kbd">Space</span> 計時 / 對答案 · <span class="kbd">N</span> 下一題 · <span class="kbd">H</span> 顯示公式 · <span class="kbd">B</span> 收藏這題 · <span class="kbd">P</span> 載回上一題 · <span class="kbd">R</span> 重練本題 · <span class="kbd">Del</span> 刪上筆</span>
+      </div>
+    </section>
+
+    <!-- RIGHT: SELECTOR & STATS -->
+    <aside class="panel" id="sidePanel">
+      <div class="side-tabs">
+        <button class="side-tab active" id="tabSelectBtn" onclick="setSideTab('select')">🎯 選題與四槽設定</button>
+        <button class="side-tab" id="tabStatsBtn" onclick="setSideTab('stats')">📊 成績與弱點統計</button>
+      </div>
+
+      <!-- TAB 1: CASE & SLOT SELECTOR -->
+      <div id="sideSelect">
+        <div class="presets">
+          <button class="preset-btn" onclick="applyPreset('all_4slots')">全部 41 × 四槽</button>
+          <button class="preset-btn" onclick="applyPreset('all_fr')">全部 41 × 僅 FR</button>
+          <button class="preset-btn" onclick="applyPreset('front_slots')">僅前槽 (FR/FL)</button>
+          <button class="preset-btn" onclick="applyPreset('back_slots')">僅後槽 (BR/BL)</button>
+          <button class="preset-btn" onclick="applyPreset('clear')">清空</button>
+          <button class="preset-btn highlight" onclick="saveCurrentAsCustomPreset()" title="將目前勾選的 Case 與槽位存成常用組合">＋ 儲存目前題組</button>
+        </div>
+        <div class="presets" id="customPresetsWrap" style="display:none;"></div>
+
+        <!-- Bookmarked / To-Learn Cases -->
+        <div class="bookmark-box" id="bookmarkBox">
+          <div class="bookmark-head">
+            <span id="bookmarkTitle">⭐ 待練收藏清單 (0)</span>
+            <div style="display:flex;gap:5px;">
+              <button class="btn sm star-on" onclick="practiceBookmarks()">🎯 只練收藏</button>
+              <button class="btn sm danger" onclick="clearBookmarks()">清空</button>
+            </div>
+          </div>
+          <div class="bookmark-chips" id="bookmarkChips"></div>
+        </div>
+
+        <div class="slot-toolbar">
+          <span style="color:var(--muted);">批次切換槽位：</span>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;">
+            <button class="btn sm" onclick="toggleGlobalSlot('FR')">FR</button>
+            <button class="btn sm" onclick="toggleGlobalSlot('FL')">FL</button>
+            <button class="btn sm" onclick="toggleGlobalSlot('BR')">BR</button>
+            <button class="btn sm" onclick="toggleGlobalSlot('BL')">BL</button>
+          </div>
+        </div>
+
+        <div class="cases-scroll" id="casesContainer"></div>
+      </div>
+
+      <!-- TAB 2: STATS & WEAKNESS -->
+      <div id="sideStats" style="display:none;">
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-val" id="statCount">0</div><div class="kpi-lbl">總次數</div></div>
+          <div class="kpi"><div class="kpi-val" id="statMean">-</div><div class="kpi-lbl">總平均</div></div>
+          <div class="kpi"><div class="kpi-val" id="statAo5">-</div><div class="kpi-lbl">Ao5</div></div>
+          <div class="kpi"><div class="kpi-val" id="statAo12">-</div><div class="kpi-lbl">Ao12</div></div>
+        </div>
+
+        <div class="section-title">
+          <span>各槽位平均秒數（一眼看哪個槽位最慢）</span>
+        </div>
+        <div class="slot-bars" id="slotBars"></div>
+
+        <div class="section-title">
+          <span>最慢弱點排行（Case × 槽位）</span>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button class="btn sm primary" id="weakFocusBtn" onclick="selectWeakestTop8()">🎯 一鍵專練最慢前 8 個</button>
+            <button class="btn sm danger" id="weakExitBtn" style="display:none;" onclick="exitWeakFocus()">↩ 還原原本題池</button>
+          </div>
+        </div>
+        <div class="weak-list" id="weakList"></div>
+
+        <div class="section-title">
+          <span>最近練習紀錄</span>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button class="btn sm" onclick="exportBackup()" title="將成績、收藏與自訂題組匯出成 JSON 備份（可傳到手機/電腦同步）">💾 匯出備份</button>
+            <button class="btn sm" onclick="document.getElementById('importFileInput').click()" title="從 JSON 備份還原成績、收藏與自訂題組">📂 匯入</button>
+            <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" onchange="importBackup(event)" />
+            <button class="btn sm danger" onclick="clearAllStats()">清除紀錄</button>
+          </div>
+        </div>
+        <div class="history-list" id="historyList"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="mobile-nav" aria-label="手機分頁導覽">
+    <button class="mobile-nav-btn active" id="mNavPractice" onclick="setMobileTab('practice')">
+      <span class="nav-ico">⏱️</span>
+      <span>練習</span>
+    </button>
+    <button class="mobile-nav-btn" id="mNavSelect" onclick="setMobileTab('select')">
+      <span class="nav-ico">🎯</span>
+      <span id="mNavSelectLbl">選題</span>
+    </button>
+    <button class="mobile-nav-btn" id="mNavStats" onclick="setMobileTab('stats')">
+      <span class="nav-ico">📊</span>
+      <span>統計</span>
+    </button>
+  </nav>
+
+  <script>
+    // =========================================================================
+    // 1. VERIFIED SPEEDCUBEDB F2L DATABASE (41 CASES x 4 SLOTS = 164 SETUPS)
+    // =========================================================================
+    const F2L_DATA = [{"id":1,"name":"F2L 1","subgroup":"Free Pairs","slots":{"FR":{"setup":"R U R' U'","algs":["U R U' R'","R' F R F'","y' r' U' R U M'","y U F' L F L2 U L"]},"FL":{"setup":"F U F' U'","algs":["F' r U r'","d R U' R'","F' L F L'","y' U R U' R'"]},"BL":{"setup":"L U L' U'","algs":["U L U' L'","U2 L U2 L'","L' f U f'","r' U L U' x"]},"BR":{"setup":"f R f' U'","algs":["U f R' f'","r' U' R U M'","d L U' L'","y' U L U' L'"]}}},{"id":2,"name":"F2L 2","subgroup":"Free Pairs","slots":{"FR":{"setup":"R' F R F'","algs":["F R' F' R","y' U' R' U R","U' F' U F","y U' L' U L"]},"FL":{"setup":"L' U' L U","algs":["U' L' U L","L F' L' F","r U' r' F","U r' U' F U F' r"]},"BL":{"setup":"L' f U f'","algs":["U' f' L f","l U L' U' M'","d' R' U R","y' U' L' U L"]},"BR":{"setup":"R' U' R U","algs":["U' R' U R","R f' U' f","U2 R' U2 R","R B' R' B"]}}},{"id":3,"name":"F2L 3","subgroup":"Free Pairs","slots":{"FR":{"setup":"F' U F","algs":["F' U' F","y' R' U' R","y L' U' L","S U R U' R' S'"]},"FL":{"setup":"L' U L","algs":["L' U' L","U2 R' F R U R' F' R","r' F' r","y2 R' U' R"]},"BL":{"setup":"f' L f","algs":["f' L' f","y R' U' R","f' r' U z","y' L' U' L"]},"BR":{"setup":"R' U R","algs":["R' U' R","y2 L' U' L","M' r' U' R","U2 r' R' F R F' r"]}}},{"id":4,"name":"F2L 4","subgroup":"Free Pairs","slots":{"FR":{"setup":"R U' R'","algs":["R U R'","y' f R f'","y F U F'","y2 L U L'"]},"FL":{"setup":"F U' F'","algs":["F U F'","y L U L'","S' L F' L' f","y' R U R'"]},"BL":{"setup":"L U' L'","algs":["L U L'","r B r'","y2 R U R'","U f R U R' U2 f' r x'"]},"BR":{"setup":"f R' f'","algs":["f R f'","y' L U L'","y R U R'","U' r R2 U R U' M"]}}},{"id":5,"name":"F2L 5","subgroup":"Disconnected Pairs","slots":{"FR":{"setup":"F2 U' L' U L F2","algs":["U' R U R' U2 R U' R'","F2 L' U' L U F2","U' R U R' U' R U2 R'","U' R U R' U R' F R F'"]},"FL":{"setup":"F U2 R U' R' F' U2","algs":["U R' F r U' r' F' R","U2 F R U R' U2 F'","U l' U L U' L' U' l","y' U' R U R' U2 R U' R'"]},"BL":{"setup":"L U2 F U' F' L' U2","algs":["U' L U L' U2 L U' L'","U' L U L' U' L U2 L'","y2 U' R U R' U2 R U' R'","U y' l' U L U' L' U' l"]},"BR":{"setup":"R2 U' F' U F R2","algs":["U' R' F R U R' U' F' R","R2 F' U' F U R2","U r' U R U' R' U' r","d' R U R' U2 R U' R'"]}}},{"id":6,"name":"F2L 6","subgroup":"Disconnected Pairs","slots":{"FR":{"setup":"F' U2 L' U L F U2","algs":["U' r U' R' U R U r'","y' U R' U' R U2 R' U R","d R' U' R U2 R' U R","y U L' U' L U2 L' U L"]},"FL":{"setup":"F2 U R U' R' F2","algs":["U L' U' L U2 L' U L","F2 R U R' U' F2","U L' U' L U L' U2 L","R' F2 R U R' U' F2 U R"]},"BL":{"setup":"L2 U F U' F' L2","algs":["U r U' r' U' L U F L'","y U R' U' R U R' U2 R","U' l U' L' U L U l'","U L F' L' U' L U F L'"]},"BR":{"setup":"R' U2 F' U F R U2","algs":["U R' U' R U2 R' U R","U R' U' R U R' U2 R","U2 R' F' U' F U2 R","y2 U L' U' L U2 L' U L"]}}},{"id":7,"name":"F2L 7","subgroup":"Disconnected Pairs","slots":{"FR":{"setup":"R U2 R' U R U2 R' U","algs":["U' R U2 R' U' R U2 R'","M' U' M U2 r U' r'","U' R U2 R' U2 R U' R'","U' R U2 R' U R' F R F'"]},"FL":{"setup":"F U' R U2 R' U' F'","algs":["F U R U2 R' U F'","d' L U2 L' U2 L U' L'","U' F U2 R U' R' U F'","l U2 L2 U' L2 U' l'"]},"BL":{"setup":"L U' F U2 F' U' L'","algs":["U' L U2 L' U2 L U' L'","U' L U2 L' U' L U2 L'","M U' M' U2 l U' l'"]},"BR":{"setup":"r U R2 U R2 U2 r'","algs":["r U2 R2 U' R2 U' r'","F R U R2 U' R F'","y' U' L U2 L' U2 L U' L'","y U' R U2 R' U2 R U' R'"]}}},{"id":8,"name":"F2L 8","subgroup":"Disconnected Pairs","slots":{"FR":{"setup":"r' U' R2 U' R2 U2 r","algs":["r' U2 R2 U R2 U r","d R' U2 R U R' U2 R","y' U R' U2 R U2 R' U R","y U L' U2 L U2 L' U L"]},"FL":{"setup":"L' U2 L U' L' U2 L U'","algs":["U L' U2 L U L' U2 L","U r' F2 r U2 r' F r","U' R' U2 R U R' U R U2 L' U L","U L' U2 L U' L F' L' F"]},"BL":{"setup":"l' U' L2 U' L2 U2 l","algs":["l' U2 L2 U L2 U l","y U R' U2 R U R' U2 R","d L' U2 L U2 L' U L","F' L' U' L2 U L' F"]},"BR":{"setup":"R' U2 R U' R' U2 R U'","algs":["U R' U2 R U R' U2 R","U R' U2 R U2 R' U R"]}}},{"id":9,"name":"F2L 9","subgroup":"Disconnected Pairs","slots":{"FR":{"setup":"F' U F U' R U R' U","algs":["U' R U' R' U F' U' F","F R U R' U' F' R U' R'","U' R U' R' d R' U' R","d R' U' R U' R' U' R"]},"FL":{"setup":"F2 R U R' U' F2","algs":["U L' U' L U' L' U' L","U' F U' F' U L' U' L","F2 U R U' R' F2","U2 L' U L U L' U' L"]},"BL":{"setup":"L2 F U F' U' L2","algs":["y U R' U' R U' R' U' R","U' L U' L' U f' L' f","y U2 R' U R U R' U' R","d L' U' L U' L' U' L"]},"BR":{"setup":"R' U R U R' U R U'","algs":["U R' U' R U' R' U' R","U2 R' U R U R' U' R","U2 r U R' U R' U' R2 U' r'","R' U R U' R' U' R U2 R' U R"]}}},{"id":10,"name":"F2L 10","subgroup":"Disconnected Pairs","slots":{"FR":{"setup":"F2 L' U' L U F2","algs":["U' R U R' U R U R'","U2 R U' R' U' R U R'","d R' U R d' R U R'","y' U R' U R U' f R f'"]},"FL":{"setup":"F U2 R U' R' U F'","algs":["U L' U L U' F U F'","F U' R U R' U2 F'","d' L U L' U L U L'","y' U' R U R' U R U R'"]},"BL":{"setup":"L U2 F U' F' U L'","algs":["U' L U L' U L U L'","U2 L U' L' U' L U L'","y2 U' R U R' U R U R'","L U' L' U L U L' U2 L U' L'"]},"BR":{"setup":"R2 F' U' F U R2","algs":["U R' U R U' f R f'","R2 U' F' U F R2","y U' R U R' U R U R'","d' R U R' U R U R'"]}}},{"id":11,"name":"F2L 11","subgroup":"Connected Pairs","slots":{"FR":{"setup":"F' U2 L' U2 L U' F","algs":["U' R U2 R' U F' U' F","y' R U2 R2 U' R2 U' R'","U' R U2 R' d R' U' R","F' U L' U2 L U2 F"]},"FL":{"setup":"L U L2 U L2 U2 L'","algs":["L' U L U' L' U L U2 L' U L","L U2 L2 U' L2 U' L'","F U R U' R' U R U' R' U F'","R U R' U R U2 R' U2 L' U' L"]},"BL":{"setup":"f' L f U' L U2 L' U","algs":["U' L U2 L' U f' L' f","U' L U2 L' d L' U' L","y R U2 R2 U' R2 U' R'","L U2 L' U' l U' l' U2 l U l'"]},"BR":{"setup":"R U R2 U R2 U2 R'","algs":["R U2 R2 U' R2 U' R'","R' U R U' R' U R U2 R' U R","R' U R U' R' U R U R' U2 R","y R U2 R' U F' U' F U' F' U F"]}}},{"id":12,"name":"F2L 12","subgroup":"Connected Pairs","slots":{"FR":{"setup":"R' U' R2 U' R2 U2 R","algs":["R U' R' U R U' R' U2 R U' R'","R' U2 R2 U R2 U R","U F' U2 F U' R U R'","U R U' R' U' R U R' U' R U R'"]},"FL":{"setup":"F U2 R U2 R' U F'","algs":["U L' U2 L U' F U F'","U L' U2 L d' L U L'","F U' R U2 R' U2 F'","L' U2 L U l' U l U2 l' U' l"]},"BL":{"setup":"L' U' L2 U' L2 U2 L","algs":["L' U2 L2 U L2 U L","U2 R' U2 R U2 L U L' U2 R' U R","d L' U2 L U' F U F'","L U' L' U L U' L' U2 L U' L'"]},"BR":{"setup":"f R2 U R2 U' R f'","algs":["U R' U2 R U' f R f'","f R' U R2 U' R2 f'","U R' U2 R d' R U R'","U R' U2 R M U2 R' U R U M'"]}}},{"id":13,"name":"F2L 13","subgroup":"Connected Pairs","slots":{"FR":{"setup":"F' U F U F' U' F U'","algs":["y' U R' U R U' R' U' R","M' U' R U R' U2 R U' r'","d R' U R U' R' U' R","R U' R' U R' F R F' R U' R'"]},"FL":{"setup":"L' U L U L' U' L U'","algs":["U L' U L U' L' U' L","U L' U L U' L' U L U L' U L","y' R U' R' U2 R U' R' U F' U F","L' U L U' L' U2 L U2 L' U L"]},"BL":{"setup":"l U L' U2 L U' L' U M'","algs":["d L' U L U' L' U' L","y U R' U R U' R' U' R","U f' L f U' f' L' f","U L U' L F' L2 U' L U F U L'"]},"BR":{"setup":"R' U R U R' U' R U'","algs":["U R' U R U' R' U' R","U R' U R U' R' U R U R' U R"]}}},{"id":14,"name":"F2L 14","subgroup":"Connected Pairs","slots":{"FR":{"setup":"R U' R' U' R U R' U","algs":["U' R U' R' U R U R'","R U2 R' U2 R U R' U2 R U' R'","U' R' F R2 U R' U' R' F' R","U' R U' R' U R U' R' U' R U' R'"]},"FL":{"setup":"F U' F' U' F U F' U","algs":["d' L U' L' U L U L'","y U' L U' L' U L U L'","y' U' R U' R' U R U R'","M' U L' U' L U2 L' U l"]},"BL":{"setup":"L U' L' U' L U L' U","algs":["U' L U' L' U L U L'","U' L U' L' U L U' L' U' L U' L'"]},"BR":{"setup":"r' U' R U2 R' U R U' M'","algs":["y U' R U' R' U R U R'","d' R U' R' U R U R'","U' f R' f' U f R f'","y' U' L U' L' U L U L'"]}}},{"id":15,"name":"F2L 15","subgroup":"Connected Pairs","slots":{"FR":{"setup":"R U' R' U2 F' U' F","algs":["R U R' U2 R U' R' U R U' R'","M U r U' r' U' M'","R' D' R U' R' D R U R U' R'","F' U F U2 R U R'"]},"FL":{"setup":"F U' F' U2 L' U' L","algs":["F U2 R U R' U F'","L' U L U2 F U F'","L' U L U2 y L U L'","U' F' U' L' U L F L' U' L"]},"BL":{"setup":"L U' F U' F' U2 L'","algs":["L U L' U2 L U' L' U L U' L'","M' U l U' l' U' M","L U2 L' U L U L' U L U' L'","f' L f U2 L U L'"]},"BR":{"setup":"f R' f' U2 R' U' R","algs":["R' U R U2 f R f'","R2 F R F' R U R' U2 R","R' U R U' d' R U R'","R2 F R F' R U2 R' U R"]}}},{"id":16,"name":"F2L 16","subgroup":"Connected Pairs","slots":{"FR":{"setup":"F' U F U2 R U R'","algs":["R U' R' U2 F' U' F","R U' R' U2 y' R' U' R","U M' U R U' r' U' R U R'","R U' R' U d R' U' R"]},"FL":{"setup":"L' U L U2 F U F'","algs":["F U' R U' R' U2 F'","L' U' L U2 L' U L U' L' U L","L' U2 L U' L' U' L U' L' U L","M U' l' U l U M'"]},"BL":{"setup":"L U2 F U F' U L'","algs":["L U' L' U2 f' L' f","L2 F' L' F L' U2 L U' L'","L U' L' y U2 R' U' R","U M U L U' l' U' L U L'"]},"BR":{"setup":"M' U' r' U' r U M","algs":["R' U' R U2 R' U R U' R' U R","M' U' r' U r U M","U2 R' U' R U R D R' U' R D' R'","F R' F' R U2 R' U' R2 U' R'"]}}},{"id":17,"name":"F2L 17","subgroup":"Connected Pairs","slots":{"FR":{"setup":"R U' R' U R U2 R'","algs":["R U2 R' U' R U R'","y2 L U2 L' U' L U L'","R U R' U' R U2 R' U2 R U R'","y L F' L' F L' U L U' L' U L"]},"FL":{"setup":"F U' F' U F U2 F'","algs":["L F' L' F L' U L U' L' U L","y L U2 L' U' L U L'","L' U2 L U2 l' U L U' L' U' l","y' R U2 R' U' R U R'"]},"BL":{"setup":"L U' L' U L U2 L'","algs":["L U2 L' U' L U L'","L U L' U' L U2 L' U2 L U L'"]},"BR":{"setup":"R' F U R U' R' F' U2 R","algs":["R' U2 F R U R' U' F' R","y' L U2 L' U' L U L'","y R U2 R' U' R U R'","f R2 f' U' f R f'"]}}},{"id":18,"name":"F2L 18","subgroup":"Connected Pairs","slots":{"FR":{"setup":"F' U F U' F' U2 F","algs":["y' R' U2 R U R' U' R","y L' U2 L U L' U' L","F' U2 F U F' U' F","R' F R F' R U' R' U R U' R'"]},"FL":{"setup":"L' U L U' L' U2 L","algs":["L' U2 L U L' U' L"]},"BL":{"setup":"L F' U' L' U L F U2 L'","algs":["U F U R U' R' F' L U L'","y R' U2 R U R' U' R","L U2 F' L' U' L U F L'","L U2 L' U2 l U' L' U L U l'"]},"BR":{"setup":"R' U R U' R' U2 R","algs":["R' U2 R U R' U' R"]}}},{"id":19,"name":"F2L 19","subgroup":"Disconnected Pairs","slots":{"FR":{"setup":"F R' F' R2 U2 R' U'","algs":["U R U2 R' U R U' R'","U R U2 R2 F R F'","R U' R' U R U' R' U R U R'","d f R2 f' U f R' f'"]},"FL":{"setup":"L F' L' F2 U2 F' U'","algs":["U L' U L2 F' L' F L' U L","y' U R U2 R' U R U' R'","y U L U2 L' U L U' L'","d R U2 R' U R U' R'"]},"BL":{"setup":"L U L' U' L U2 L' U'","algs":["U L U2 L' U L U' L'","L U' L' U L U' L' U L U L'"]},"BR":{"setup":"f R' U R2 U' R2 f' U2","algs":["y U R U2 R' U R U' R'","U R' F' U2 F R U R' U' R","U2 f R2 U R2 U' R f'","y' U L U2 L' U L U' L'"]}}},{"id":20,"name":"F2L 20","subgroup":"Disconnected Pairs","slots":{"FR":{"setup":"R' F R F2 U2 F U","algs":["y' U' R' U2 R U' R' U R","U' R U' R2 F R F' R U' R'","y U' L' U2 L U' L' U L","U' F' U2 F U' F' U F"]},"FL":{"setup":"F' L F L2 U2 L U","algs":["U' L' U2 L U' L' U L","U' L' U2 L2 F' L' F","L' U L U' L' U L U' L' U' L"]},"BL":{"setup":"L U' L' U L F U2 F' L' U","algs":["y U' R' U2 R U' R' U R","U' L F U2 F' L' U' L U L'","d' R' U2 R U' R' U R","U' L U L' U l U' l' U2 l U l'"]},"BR":{"setup":"R' U' R U R' U2 R U","algs":["U' R' U2 R U' R' U R","R' U R U' R' U R U' R' U' R"]}}},{"id":21,"name":"F2L 21","subgroup":"Disconnected Pairs","slots":{"FR":{"setup":"l U F2 U' l'","algs":["U2 R U R' U R U' R'","R U' R' U2 R U R'","R B U2 B' R'","y' f R' f' U2 f R f'"]},"FL":{"setup":"F R U2 R' F'","algs":["F R U2 R' F'","l' U l U2 l' U' l","y U2 L U L' U L U' L'","y L U' L' U2 L U L'"]},"BL":{"setup":"L F U2 F' L'","algs":["L U' L' U2 L U L'","U2 L U L' U L U' L'","L F U2 F' L'","l U' L' U2 L U l'"]},"BR":{"setup":"f U R2 U' f'","algs":["r' U r U2 r' U' r","y' U2 L U L' U L U' L'","f U R2 U' f'","y U2 R U R' U R U' R'"]}}},{"id":22,"name":"F2L 22","subgroup":"Disconnected Pairs","slots":{"FR":{"setup":"F' L' U2 L F","algs":["r U' r' U2 r U r'","F' L' U2 L F","y' U2 R' U' R U' R' U R","y U2 L' U' L U' L' U L"]},"FL":{"setup":"r' U' F2 U r","algs":["L' U L U2 L' U' L","U2 L' U' L U' L' U L","U' L' U L U2 L' U L U' L' U L","r' U' F2 U r"]},"BL":{"setup":"f' U' L2 U f","algs":["l U' l' U2 l U l'","f' U' L2 U f","y R' U R U2 R' U' R","y U2 R' U' R U' R' U R"]},"BR":{"setup":"R' F' U2 F R","algs":["U2 R' U' R U' R' U R","R' U R U2 R' U' R","R' F' U2 F R","U' R' U R U2 R' U R U' R' U R"]}}},{"id":23,"name":"F2L 23","subgroup":"Connected Pairs","slots":{"FR":{"setup":"R2 U R' U R U2 R2 U2","algs":["U R U' R' U' R U' R' U R U' R'","R U R' U2 R U R' U' R U R'","U2 R2 U2 R' U' R U' R2","R U' R2 D' R U2 R' D R"]},"FL":{"setup":"F2 U F' U F U2 F2 U2","algs":["F' U' L' U L F L' U L","U L' U' L2 F' L' F L' U L","F U' R U R' U R U2 R' F'","U' F R U' R' F' L' U' L"]},"BL":{"setup":"L2 U L' U L U2 L2 U2","algs":["U L U' L' U' L U' L' U L U' L'","L U L' U2 L U L' U' L U L'","L' U' L U' L' U2 L2 U2 L'","U2 L2 U2 L' U' L U' L2"]},"BR":{"setup":"R' U' R U R2 F R F' R U'","algs":["U R' F R' F' R2 U' R' U R","U2 l' U' L U' L' U2 B' l","R' F' U' F U2 R U' R' U' R","U' f U R' U' f' R' U' R"]}}},{"id":24,"name":"F2L 24","subgroup":"Connected Pairs","slots":{"FR":{"setup":"F2 U' F U' F' U2 F2 U2","algs":["F U R U' R' F' R U' R'","U' R U R2 F R F' R U' R'","y' R' U' R U2 R' U' R U R' U' R","y U' L' U L U L' U L U' L' U L"]},"FL":{"setup":"L2 U' L U' L' U2 L2 U2","algs":["U' L' U L U L' U L U' L' U L","U' F' r U r' U' L' U' L","L' U L U L' U' L U2 L' U' L","U2 L2 U2 L U L' U L2"]},"BL":{"setup":"L U L' U' L2 F' L' F L' U","algs":["U2 r U R' U R U2 B r'","U' L F' L F L2 U L U' L'","U f' U' L U f L U L'","y U' R' U R U R' U R U' R' U R"]},"BR":{"setup":"R2 U' R U' R' U2 R2 U2","algs":["R' U' R U2 R' U' R U R' U' R","U2 R2 U2 R U R' U R2","U' R' U R U R' U R U' R' U R","R U R' U R U2 R2 U2 R"]}}},{"id":25,"name":"F2L 25","subgroup":"Corner In Slot","slots":{"FR":{"setup":"R U' R' F R' F' R U","algs":["U' R' F R F' R U R'","R' F' R U R U' R' F","U' F' U F U R U' R'","l' U' l U l F' l' F"]},"FL":{"setup":"F U F' U' L' U' L U","algs":["U' L' U L F' r U r'","U' L' U L d R U' R'","U' L' U L F' L F L'","U2 R' E R U R' E' R"]},"BL":{"setup":"L' U' L' U' L U L U L","algs":["L U' L' U' L U' L' U L U L'","R D' R' U' R D R' L U L'","U' f' L' f U L U L'","L' U' L' U' L' U L U L"]},"BR":{"setup":"F R2 U R2 U' R2 F' U2","algs":["U' R' U M U' R U M'","R' S' R U' R' S R","U' R' U R r' U' R U M'","U2 F R2 U R2 U' R2 F'"]}}},{"id":26,"name":"F2L 26","subgroup":"Corner In Slot","slots":{"FR":{"setup":"R' F R F' R U R' U'","algs":["U R U' R' F R' F' R","R S' R' U R S R'","U R U R' U' y L' U' L","U R U' R' U' F' U F"]},"FL":{"setup":"L' U L U F U' F' U'","algs":["r U r' U' r' F r F'","U L F' L' F L' U' L","U F L' U' L U L F' L'","L' U L U L' U L U' L' U' L"]},"BL":{"setup":"M U L U' M' U L' U'","algs":["L S L' U L S' L'","U L U' M U L' U' M'","R E' R' U R E R'","F R2 u R u' R2 F'"]},"BR":{"setup":"R U R U R' U' R' U' R'","algs":["U f R f' U' R' U' R","R' U R U R' U R U' R' U' R","R U R U R U' R' U' R'","U' R S2 R' U' R S2 R'"]}}},{"id":27,"name":"F2L 27","subgroup":"Corner In Slot","slots":{"FR":{"setup":"F R' F' R2 U R'","algs":["R U' R' U R U' R'","F' U' F U2 R U' R'","R U' R2 F R F'","y L' U' L U2 F U' F'"]},"FL":{"setup":"L F' L' F2 U F'","algs":["L' U' L U F' r U r'","L' U' L U F' L F L'","y' R U' R' U R U' R'","U' F R U2 R' U F'"]},"BL":{"setup":"L U L' U' L U L'","algs":["L U' L' U L U' L'"]},"BR":{"setup":"R' F R' F' R U2 R","algs":["R' U2 R' F R F' R","R' U' R U r' U' R U M'","R' U' R U f' U f R'","y R U' R' U R U' R'"]}}},{"id":28,"name":"F2L 28","subgroup":"Corner In Slot","slots":{"FR":{"setup":"R' F R F2 U' F","algs":["R U R' U' F R' F' R","y L' U L U' L' U L","F' U F U' F' U F","y' R' U R U' R' U R"]},"FL":{"setup":"F' L F L2 U' L","algs":["L' U L U' L' U L","L' U L2 F' L' F"]},"BL":{"setup":"L F' L F L' U2 L'","algs":["L U2 L F' L' F L'","L U2 L' U f' L f","L U L' U' l U L' U' M'","y R' U R U' R' U R"]},"BR":{"setup":"R' U' R U R' U' R","algs":["R' U R U' R' U R"]}}},{"id":29,"name":"F2L 29","subgroup":"Corner In Slot","slots":{"FR":{"setup":"F' U F2 R' F' R U'","algs":["R' F R F' U R U' R'","y L' U' L U L' U' L","y' R' U' R U R' U' R","R' F R F' R' F R F'"]},"FL":{"setup":"L' U L U' L' U L","algs":["L' U' L U L' U' L","U L' U2 L U2 L' U' L","U F' L F L2 U' L","F' L F L' F' L F L'"]},"BL":{"setup":"f' L f L U L' U2","algs":["y R' U' R U R' U' R","U2 L U' L' f' L' f","f' L' f U f' L' f","x' U' F' U F U' F' U x"]},"BR":{"setup":"R' U R U' R' U R","algs":["R' U' R U R' U' R","U R' U2 R U2 R' U' R","U f' U f R2 U' R"]}}},{"id":30,"name":"F2L 30","subgroup":"Corner In Slot","slots":{"FR":{"setup":"R U' R' U R U' R'","algs":["R U R' U' R U R'","U' R U2 R' U2 R U R'","U' F R' F' R2 U R'","F R' F' R F R' F' R"]},"FL":{"setup":"F R U2 R' U F' U","algs":["L F' L' F U' L' U L","y' R U R' U' R U R'","U' F U' R U2 R' F'","y L U L' U' L U L'"]},"BL":{"setup":"L U' L' U L U' L'","algs":["L U L' U' L U L'","U' L U2 L' U2 L U L'"]},"BR":{"setup":"f R' f' R' U' R U2","algs":["y' L U L' U' L U L'","f R f' U' f R f'","U2 R' U R f R f'","y R U R' U' R U R'"]}}},{"id":31,"name":"F2L 31","subgroup":"Edge In Slot","slots":{"FR":{"setup":"R U2 R' F' U' F","algs":["U' R' F R F' R U' R'","R U' R' U y' R' U R","F' U F R U2 R'","R U' R' U y L' U L"]},"FL":{"setup":"F U2 F' L' U' L","algs":["U L F' L' F L' U L","L' U L U' y L U' L'","U' F' L F L' F U' F'","L' U L F U2 F'"]},"BL":{"setup":"L F' L F L' U L'","algs":["L U' L F' L' F L'","f' L f U' L U' L'","B' U B L U2 L'","L U2 L' U' l U L' U' M'"]},"BR":{"setup":"R' F R' F' R U' R","algs":["R' U R' F R F' R","R' U R f R2 f'","R' U R y R U2 R'","f R' f' R' U2 R"]}}},{"id":32,"name":"F2L 32","subgroup":"Edge In Slot","slots":{"FR":{"setup":"R2 U2 R2 U' R2 U' R2","algs":["U R U' R' U R U' R' U R U' R'","R U R' U' R U R' U' R U R'","R2 U R2 U R2 U2 R2","U' F R' F' R U' R U R'"]},"FL":{"setup":"L2 U2 L2 U L2 U L2","algs":["U' L' U L U' L' U L U' L' U L","U2 F U' R U R' U F'","U L' U L U' L' U2 L U L' U' L","L' U' L U L' U' L U L' U' L"]},"BL":{"setup":"L2 U2 L2 U' L2 U' L2","algs":["L U L' U' L U L' U' L U L'","U L U' L' U L U' L' U L U' L'","L2 U L2 U L2 U2 L2","U' L U' L' U L U2 L' U' L U L'"]},"BR":{"setup":"R2 U2 R2 U R2 U R2","algs":["U' R' U R U' R' U R U' R' U R","R' U' R U R' U' R U R' U' R","U2 f R' U R U' R f'","R2 U' R2 U' R2 U2 R2"]}}},{"id":33,"name":"F2L 33","subgroup":"Edge In Slot","slots":{"FR":{"setup":"R U R' U2 R U R' U","algs":["U' R U' R' U2 R U' R'","y R' D R U' R' D' R","R U R' U' R U' R' U R U' R'","U' R U' R' U R' F R F'"]},"FL":{"setup":"L' U L U L' U2 L U'","algs":["R' D R U' R' D' R","U L' U2 L U' L' U' L","U' L' U' L U2 L' U' L","U' L D L' U L D' L'"]},"BL":{"setup":"L U L' U2 L U L' U","algs":["U' L U' L' U2 L U' L'","U' L U' L' U' L U2 L'","D' R D R' U R D' R' D"]},"BR":{"setup":"R' U R U R' U2 R U'","algs":["U' R D R' U R D' R'","U R' U2 R U' R' U' R","U' R' U' R U2 R' U' R","U R D R' U' R D' R'"]}}},{"id":34,"name":"F2L 34","subgroup":"Edge In Slot","slots":{"FR":{"setup":"R U' R' U2 R U' R' U'","algs":["U R U R' U2 R U R'","U' R U2 R' U R U R'","U R' D' R U' R' D R","y U L' U L U2 L' U L"]},"FL":{"setup":"L' U' L U2 L' U' L U'","algs":["U L' U L U2 L' U L","U L' U L U L' U2 L","L' U' L U L' U L U' L' U L"]},"BL":{"setup":"L U' L' U2 L U' L' U'","algs":["U L U L' U2 L U L'","U L' D' L U' L' D L","U2 R D' R' U' R D R'","U' L U2 L' U L U L'"]},"BR":{"setup":"R' U' R U2 R' U' R U'","algs":["U R' U R U R' U2 R","U R' U R U2 R' U R","U R2 F R F' R U' R' U R","U f R2 U R2 U' f'"]}}},{"id":35,"name":"F2L 35","subgroup":"Edge In Slot","slots":{"FR":{"setup":"F' U F U' R U' R' U","algs":["U' R U R' U F' U' F","U' R U R' d R' U' R","U2 R U R' F R' F' R","U' R U R' U y' R' U' R"]},"FL":{"setup":"L' U L U' F U' F' U","algs":["U2 F U F' U' L' U L","U2 L F' L' F U2 L' U' L","U' F R' F R F' U F'","U' F U F' U L' U' L"]},"BL":{"setup":"L U' L F' L' F L' U","algs":["U' L U L' U f' L' f","U2 L U L' U' L F U F' L'","U' L F' L F L' U L'","U2 L U M U L' U' M'"]},"BR":{"setup":"R' U R U' f R' f' U","algs":["U' f R f' U R' U' R","R' F R' F' R U R U' R' U' R","U2 f R f' U' R' U R","U' R' F' U F U' R U R' U' R"]}}},{"id":36,"name":"F2L 36","subgroup":"Edge In Slot","slots":{"FR":{"setup":"R U' R' U F' U F U'","algs":["U F' U' F U' R U R'","U2 R' F R F' U2 R U R'","R2 u R U R' U' u' R' U R'","R U R' U R U R' U' F' U' F"]},"FL":{"setup":"F U' F' U L' U L U'","algs":["U L' U' L d' L U L'","U L' U' L U' F U F'","U2 L' U L U F U F'","U L' U' L y' U' R U R'"]},"BL":{"setup":"L U' L' U f' L f U'","algs":["U f' L' f U' L U L'","U2 f' L' f U L U' L'","L F' L F L' U' L' U L U L'","y U2 R' U R d L U L'"]},"BR":{"setup":"f R' f' U R' U R U'","algs":["U R' U' R U' f R f'","U2 R' U' R U R' F' U' F R","U R' U' R y U' R U R'","U2 R' U' M U' R U M'"]}}},{"id":37,"name":"F2L 37","subgroup":"Pieces In Slot","slots":{"FR":{"setup":"R U' R U2 F R2 F' U2 R2","algs":["R2 U2 F R2 F' U2 R' U R'","R' F R F' R U' R' U R U' R' U2 R U' R'","R U2 R' U R U2 R' U F' U' F","R U R' U2 R U2 R' U y' R' U' R"]},"FL":{"setup":"L' U L' U2 F' L2 F U2 L2","algs":["L2 U2 F' L2 F U2 L U' L","L' U2 L U' L' U2 L U' F U F'","L' U' L U2 L' U2 L U' y' R U R'","L F' L' F L U2 L2 U' L2 U' L'"]},"BL":{"setup":"l' U' L2 U' L2 U2 l L U L'","algs":["L U' L' l' U2 L2 U L2 U l","L U2 L' U L U2 L' U f' L' f","L' f U f' L' U2 L2 U L2 U L","f' L f U' L U2 L' U' L U2 L'"]},"BR":{"setup":"r U R2 U R2 U2 r' R' U' R","algs":["R' U R r U2 R2 U' R2 U' r'","R' U2 R U' R' U2 R U' f R f'","R' U R F R U R2 U' R F'","R' U R f R U R2 U' R f'"]}}},{"id":38,"name":"F2L 38","subgroup":"Pieces In Slot","slots":{"FR":{"setup":"R U2 R U R' U R U2 R2","algs":["R U' R' U' R U R' U2 R U' R'","R U R' U' R U2 R' U' R U R'","R2 U2 R' U' R U' R' U2 R'","R U' R' U' R U R' U' R U2 R'"]},"FL":{"setup":"L2 U2 L U L' U L U2 L","algs":["L' U L U' L' U2 L U' L' U L","F R U2 R' U' R U R' U2 F'","F U' R U2 R' U' R U2 R' F'","L' U2 L' U' L U' L' U2 L2"]},"BL":{"setup":"L U2 L U L' U L U2 L2","algs":["L U L' U' L U2 L' U' L U L'","L2 U2 L' U' L U' L' U2 L'","L U' L' U' L U L' U2 L U' L'","L U' L' U' L U L' U' L U2 L'"]},"BR":{"setup":"R2 U2 R U R' U R U2 R","algs":["R' U' R U2 R' U R U' R' U' R","R' U R U' R' U2 R U' R' U R","R' U2 R' U' R U' R' U2 R2"]}}},{"id":39,"name":"F2L 39","subgroup":"Pieces In Slot","slots":{"FR":{"setup":"R2 U2 R' U' R U' R' U2 R'","algs":["R U' R' U R U2 R' U R U' R'","R U2 R U R' U R U2 R2","R U R' U2 R U' R' U R U R'","R U2 R' U R U' R' U R U R'"]},"FL":{"setup":"L' U2 L' U' L U' L' U2 L2","algs":["L' U' L U L' U2 L U L' U' L","F U2 R U' R' U R U2 R' F'","L' U L U L' U' L U2 L' U L","F' L F L2 U2 L U L' U' L"]},"BL":{"setup":"L2 U2 L' U' L U' L' U2 L'","algs":["L U L' U2 L U' L' U L U L'","L U' L' U L U2 L' U L U' L'","L U2 L' U L U' L' U L U L'","L U2 L U L' U L U2 L2"]},"BR":{"setup":"R' U2 R' U' R U' R' U2 R2","algs":["R' U' R U R' U2 R U R' U' R","R' U R U R' U' R U2 R' U R","f R2 U R' U' F R' f' U F'","R2 U2 R U R' U R U2 R"]}}},{"id":40,"name":"F2L 40","subgroup":"Pieces In Slot","slots":{"FR":{"setup":"R U' R' F' L' U2 L F","algs":["r U' r' U2 r U r' R U R'","F' L' U2 L F R U R'","R U' R' F R U R' U' F' R U' R'","R U' R' U' R U' R' U y' R' U' R"]},"FL":{"setup":"F R U2 R' F' L' U' L","algs":["L' U L F R U2 R' F'","L' U L l' U l U2 l' U' l","L' U L R' F R U2 R' F' R","L' U L U2 y L U L' U L U' L'"]},"BL":{"setup":"L2 F U F' U' L' U L'","algs":["l U' l' U2 l U l' L U L'","f' L f L F U2 F' L'","L U' L U F U' F' L2","L U' L' U' L U' L' U f' L' f"]},"BR":{"setup":"R' U R' U' F' U F R2","algs":["R' U R r' U r U2 r' U' r","R' F' U2 F R f R f'","R' U R U2 y R U R' U R U' R'","R2 F' U' F U R U' R"]}}},{"id":41,"name":"F2L 41","subgroup":"Pieces In Slot","slots":{"FR":{"setup":"F' L' U2 L F R U R'","algs":["R U' R' r U' r' U2 r U r'","R U' R' F' L' U2 L F","R U R' U' y M U' R' F R U M'","R U R' U' R U' R' U2 y' R' U' R"]},"FL":{"setup":"L' U L F R U2 R' F'","algs":["l' U l U2 l' U' l L' U' L","F R U2 R' F' L' U' L","R' F R U2 R' F' R L' U' L","L' U L U L' U L U' y' R U R'"]},"BL":{"setup":"L U' L U F U' F' L2","algs":["f' L f U' L U L' U L U L'","L U' L' d' U' R' U' R U' R' U R","L2 F U F' U' L' U L'","L F U2 F' L' f' L' f"]},"BR":{"setup":"R2 F' U' F U R U' R","algs":["r' U r U2 r' U' r R' U' R","R' U R U R' U R U' y R U R'","R' U R' U' F' U F R2","f R' f' R' F' U2 F R"]}}}];
+
+    const SUBGROUP_ZH = {
+      'Free Pairs': '基本入槽 (Free Pairs)',
+      'Disconnected Pairs': '頂層分離 (Disconnected Pairs)',
+      'Connected Pairs': '頂層相連 (Connected Pairs)',
+      'Corner In Slot': '角塊在槽內 (Corner In Slot)',
+      'Edge In Slot': '邊塊在槽內 (Edge In Slot)',
+      'Pieces In Slot': '角邊皆在槽內 (Pieces In Slot)'
+    };
+
+    const SLOTS = ['FR', 'FL', 'BR', 'BL'];
+    const SLOT_NAMES = {
+      FR: 'Front Right (前右)',
+      FL: 'Front Left (前左)',
+      BR: 'Back Right (後右)',
+      BL: 'Back Left (後左)'
+    };
+
+    // =========================================================================
+    // 2. EXACT 54-STICKER 3x3 CUBE SIMULATOR (U0..8, R9..17, F18..26, D27..35, L36..44, B45..53)
+    // =========================================================================
+    function solvedCube() {
+      return ('YYYYYYYYYRRRRRRRRRGGGGGGGGGWWWWWWWWWO' + 'OOOOOOOOBBBBBBBBB').split('');
+    }
+    function cyc4(s, a, b, c, d) {
+      const t = s[d]; s[d] = s[c]; s[c] = s[b]; s[b] = s[a]; s[a] = t;
+    }
+    function rotFace(s, base) {
+      cyc4(s, base+0, base+2, base+8, base+6);
+      cyc4(s, base+1, base+5, base+7, base+3);
+    }
+    function mU(s){ rotFace(s,0); for(let i=0;i<3;i++) cyc4(s,18+i,36+i,45+i,9+i); }
+    function mD(s){ rotFace(s,27); for(let i=0;i<3;i++) cyc4(s,24+i,15+i,51+i,42+i); }
+    function mR(s){ rotFace(s,9); cyc4(s,29,20,2,51); cyc4(s,32,23,5,48); cyc4(s,35,26,8,45); }
+    function mL(s){ rotFace(s,36); cyc4(s,0,18,27,53); cyc4(s,3,21,30,50); cyc4(s,6,24,33,47); }
+    function mF(s){ rotFace(s,18); cyc4(s,6,9,29,44); cyc4(s,7,12,28,41); cyc4(s,8,15,27,38); }
+    function mB(s){ rotFace(s,45); cyc4(s,2,36,33,17); cyc4(s,1,39,34,14); cyc4(s,0,42,35,11); }
+    function mM(s){ cyc4(s,1,19,28,52); cyc4(s,4,22,31,49); cyc4(s,7,25,34,46); }
+    function mE(s){ for(let i=0;i<3;i++) cyc4(s,21+i,12+i,48+i,39+i); }
+    function mS(s){ cyc4(s,3,10,32,43); cyc4(s,4,13,31,40); cyc4(s,5,16,30,37); }
+
+    const MOVE_MAP = {
+      U:[mU], D:[mD], R:[mR], L:[mL], F:[mF], B:[mB],
+      M:[mM], E:[mE], S:[mS],
+      r:[mR,mM,mM,mM], l:[mL,mM], u:[mU,mE,mE,mE], d:[mD,mE], f:[mF,mS], b:[mB,mS,mS,mS],
+      x:[mR,mM,mM,mM,mL,mL,mL], y:[mU,mE,mE,mE,mD,mD,mD], z:[mF,mS,mB,mB,mB]
+    };
+
+    function applyAlg(state, alg) {
+      const s = state.slice();
+      const tokens = (alg || '').match(/[URFDLBMESxyzurfdlb][2']?/g) || [];
+      for (const tok of tokens) {
+        const fns = MOVE_MAP[tok[0]];
+        if (!fns) continue;
+        const reps = tok.length === 1 ? 1 : (tok[1] === '2' ? 2 : 3);
+        for (let r = 0; r < reps; r++) for (const fn of fns) fn(s);
+      }
+      return s;
+    }
+
+    function simplifyMoves(alg) {
+      let res = (alg || '').match(/[URFDLBMESxyzurfdlb][2']?/g) || [];
+      const OPP = { R:'L', L:'R', U:'D', D:'U', F:'B', B:'F' };
+      let changed = true;
+      while (changed) {
+        changed = false;
+        // 1. Canonicalize adjacent commuting opposite faces (e.g. L R -> R L) so R L R' cancels
+        for (let i = 0; i + 1 < res.length; i++) {
+          const a = res[i][0], b = res[i+1][0];
+          if (OPP[a] === b && a > b) {
+            const tmp = res[i]; res[i] = res[i+1]; res[i+1] = tmp;
+            changed = true;
+          }
+        }
+        // 2. Merge adjacent same-face moves
+        const next = [];
+        for (let i = 0; i < res.length; ) {
+          if (i + 1 < res.length && res[i][0] === res[i+1][0]) {
+            const b = res[i][0];
+            const v1 = res[i].length === 1 ? 1 : (res[i][1] === '2' ? 2 : 3);
+            const v2 = res[i+1].length === 1 ? 1 : (res[i+1][1] === '2' ? 2 : 3);
+            const v = (v1 + v2) % 4;
+            if (v === 1) next.push(b);
+            else if (v === 2) next.push(b + '2');
+            else if (v === 3) next.push(b + "'");
+            i += 2;
+            changed = true;
+          } else {
+            next.push(res[i]);
+            i++;
+          }
+        }
+        res = next;
+      }
+      return res.join(' ');
+    }
+
+    function invertAlg(alg) {
+      const tokens = (alg || '').match(/[URFDLBMESxyzurfdlb][2']?/g) || [];
+      return tokens.reverse().map(t => t.endsWith("'") ? t[0] : (t.endsWith('2') ? t : t + "'")).join(' ');
+    }
+
+    // =========================================================================
+    // 2B. COMPLEX ANTI-SPOILING SCRAMBLE GENERATOR (MATHEMATICALLY VERIFIED)
+    // =========================================================================
+    const PREFIX_LL = [
+      "R U R' U R U2 R'",
+      "R U2 R' U' R U' R'",
+      "L' U' L U' L' U2 L",
+      "L' U2 L U L' U L",
+      "F R U R' U' F'",
+      "F U R U' R' F'",
+      "F' L' U' L U F",
+      "F' U' L' U L F",
+      "R' U' R U' R' U2 R",
+      "R' U2 R U R' U R",
+      "L U L' U L U2 L'",
+      "L U2 L' U' L U' L'",
+      "R U' L' U R' U' L",
+      "L' U R U' L U R'",
+      "R' U L U' R U L'",
+      "L U' R' U L' U' R"
+    ];
+    const SUFFIX_BASE = [
+      "R U' L' U R' U' L",
+      "L' U R U' L U R'",
+      "R' U L U' R U L'",
+      "L U' R' U L' U' R",
+      "R U' R U R U R U' R' U' R2",
+      "R2 U R U R' U' R' U' R' U R'",
+      "L' U L' U' L' U' L' U L U L2",
+      "L2 U' L' U' L U L U L U' L"
+    ];
+    const SUFFIX_POOL = (() => {
+      const uPairs = [['', ''], ['U', "U'"], ["U'", 'U'], ['U2', 'U2']];
+      const set = new Set();
+      for (const a of SUFFIX_BASE) {
+        for (const [u1, u2] of uPairs) {
+          set.add(simplifyMoves(`${u1} ${a} ${u2}`));
+        }
+      }
+      return Array.from(set);
+    })();
+
+    const ALL_CORNERS_IDX = [
+      [0,36,47], [2,11,45], [6,18,38], [8,9,20],
+      [27,24,44], [29,26,15], [33,42,53], [35,17,51]
+    ];
+    const ALL_EDGES_IDX = [
+      [1,46], [3,37], [5,10], [7,19],
+      [23,12], [21,41], [48,14], [50,39]
+    ];
+    const SLOT_COLOR_MAP = { FR: ['G','R'], FL: ['G','O'], BR: ['B','R'], BL: ['B','O'] };
+
+    function getTargetSignature(state, slot) {
+      const [fb, rl] = SLOT_COLOR_MAP[slot];
+      let cSig = '', eSig = '';
+      for (const idxs of ALL_CORNERS_IDX) {
+        const cols = idxs.map(i => state[i]);
+        if (cols.includes('W') && cols.includes(fb) && cols.includes(rl)) {
+          cSig = idxs.join(',') + ':' + cols.join('');
+          break;
+        }
+      }
+      for (const idxs of ALL_EDGES_IDX) {
+        const cols = idxs.map(i => state[i]);
+        if (cols.includes(fb) && cols.includes(rl)) {
+          eSig = idxs.join(',') + ':' + cols.join('');
+          break;
+        }
+      }
+      return cSig + '|' + eSig;
+    }
+
+    function otherSlotsAndCrossSolved(s, targetSlot) {
+      if (!(s[4]==='Y' && s[13]==='R' && s[22]==='G' && s[31]==='W' && s[40]==='O' && s[49]==='B')) return false;
+      if (!(s[28]==='W' && s[25]==='G' && s[32]==='W' && s[16]==='R' && s[34]==='W' && s[52]==='B' && s[30]==='W' && s[43]==='O')) return false;
+      const checks = {
+        FR: s[29]==='W' && s[26]==='G' && s[15]==='R' && s[23]==='G' && s[12]==='R',
+        FL: s[27]==='W' && s[24]==='G' && s[44]==='O' && s[21]==='G' && s[41]==='O',
+        BL: s[33]==='W' && s[53]==='B' && s[42]==='O' && s[50]==='B' && s[39]==='O',
+        BR: s[35]==='W' && s[51]==='B' && s[17]==='R' && s[48]==='B' && s[14]==='R'
+      };
+      for (const sl of SLOTS) {
+        if (sl !== targetSlot && !checks[sl]) return false;
+      }
+      return true;
+    }
+
+    function buildComplexScramble(item, slot, auf) {
+      const slotData = item.slots[slot];
+      const baseScram = simplifyMoves(slotData.setup + (auf ? ' ' + auf : ''));
+      const baseState = applyAlg(solvedCube(), baseScram);
+      const targetSig = getTargetSignature(baseState, slot);
+
+      // 1. Collect all distinct rotation-free base setups that yield the EXACT same targetSig
+      const baseSetups = [baseScram];
+      for (const alg of (slotData.algs || [])) {
+        if (/[xyzduMESb]/.test(alg)) continue; // keep clean rotation-free variants
+        const inv = invertAlg(alg);
+        for (const u of ['', 'U', "U'", 'U2']) {
+          const cand = simplifyMoves(inv + (u ? ' ' + u : ''));
+          if (baseSetups.includes(cand)) continue;
+          const st = applyAlg(solvedCube(), cand);
+          if (getTargetSignature(st, slot) === targetSig && otherSlotsAndCrossSolved(st, slot)) {
+            baseSetups.push(cand);
+            break;
+          }
+        }
+      }
+      const chosenBase = baseSetups[Math.floor(Math.random() * baseSetups.length)];
+
+      // 2. Find all valid anti-spoiling suffixes (leaves target pair + other slots 100% identical)
+      const validSuffixes = [];
+      for (const q of SUFFIX_POOL) {
+        const stQ = applyAlg(baseState, q);
+        if (getTargetSignature(stQ, slot) === targetSig && otherSlotsAndCrossSolved(stQ, slot)) {
+          validSuffixes.push(q);
+        }
+      }
+
+      // 3. Randomly pick obfuscation style (50% Suffix disguising tail, 50% Prefix disguising start)
+      //    and test several random choices to prefer seam cancellations (~13-16 moves sweet spot!)
+      const roll = Math.random();
+      const uRand = () => ['', 'U', "U'", 'U2'][Math.floor(Math.random() * 4)];
+      const pRand = () => PREFIX_LL[Math.floor(Math.random() * PREFIX_LL.length)];
+
+      const candidates = [];
+      if (roll < 0.50 && validSuffixes.length) {
+        const shortNiklas = validSuffixes.filter(q => q.split(/\s+/).length <= 9);
+        const qPool = (shortNiklas.length && Math.random() < 0.7) ? shortNiklas : validSuffixes;
+        for (let k = 0; k < 5; k++) {
+          const q = qPool[Math.floor(Math.random() * qPool.length)];
+          candidates.push(simplifyMoves(`${uRand()} ${chosenBase} ${q}`));
+        }
+      } else {
+        for (let k = 0; k < 5; k++) {
+          candidates.push(simplifyMoves(`${uRand()} ${pRand()} ${uRand()} ${chosenBase}`));
+        }
+      }
+
+      // Verify and prefer the cleanest candidate in the 12..17 move sweet spot
+      const verified = [];
+      for (const cand of candidates) {
+        const st = applyAlg(solvedCube(), cand);
+        if (getTargetSignature(st, slot) === targetSig && otherSlotsAndCrossSolved(st, slot)) {
+          verified.push({ cand, len: cand.split(/\s+/).length });
+        }
+      }
+      if (verified.length) {
+        verified.sort((a, b) => Math.abs(a.len - 14.5) - Math.abs(b.len - 14.5));
+        return verified[0].cand;
+      }
+      return baseScram;
+    }
+
+    function invU(u) {
+      if (u === 'U') return "U'";
+      if (u === "U'") return 'U';
+      if (u === 'U2') return 'U2';
+      return '';
+    }
+
+    // Merge pre-AUF with ANY algorithm (including y/y'/y2 & d/d'/d2 cancellations!)
+    function mergePreAufWithAlg(preAuf, alg) {
+      const tokens = (alg || '').trim().split(/\s+/).filter(Boolean);
+      if (!tokens.length || !preAuf) return { merged: alg, preOnly: preAuf };
+
+      const first = tokens[0];
+      // Case 1: starts with y / y' / y2 -> U commutes with y! Move preAuf AFTER y and cancel!
+      if (/^y[2']?$/.test(first)) {
+        const rest = simplifyMoves(preAuf + ' ' + tokens.slice(1).join(' '));
+        return { merged: `${first} ${rest}`.trim(), preOnly: preAuf };
+      }
+      // Case 2: starts with d / d' / d2 -> d = y' U, d' = y U', d2 = y2 U2
+      if (/^d[2']?$/.test(first)) {
+        const yPart = first === 'd' ? "y'" : (first === "d'" ? 'y' : 'y2');
+        const uPart = first === 'd' ? 'U' : (first === "d'" ? "U'" : 'U2');
+        const rest = simplifyMoves(`${preAuf} ${uPart} ` + tokens.slice(1).join(' '));
+        return { merged: `${yPart} ${rest}`.trim(), preOnly: preAuf };
+      }
+      // Case 3: starts with x / z -> does not commute with U, keep preAuf before rotation
+      if (/^[xz][2']?$/.test(first)) {
+        return { merged: `${preAuf} ${alg}`, preOnly: preAuf };
+      }
+      // Case 4: normal move -> simplify directly
+      const combined = simplifyMoves(`${preAuf} ${alg}`);
+      return { merged: combined, preOnly: preAuf };
+    }
+
+    // Detect EO (Good/Bad) for target slot in current state
+    function detectSlotEO(state, slot) {
+      const targetColors = {
+        FR: ['G', 'R'],
+        FL: ['G', 'O'],
+        BR: ['B', 'R'],
+        BL: ['B', 'O']
+      }[slot];
+      const fbCol = targetColors[0]; // G or B
+      const rlCol = targetColors[1]; // R or O
+      // All 8 non-D edges: [primaryFaceIdx, secondaryFaceIdx, isULayer]
+      // For U-layer edges: primary is U sticker. Good EO iff U sticker == fbCol.
+      // For E-slice edges: primary is F/B sticker. Good EO iff F/B sticker == fbCol.
+      const edges = [
+        [7, 19, true],  // UF
+        [5, 10, true],  // UR
+        [1, 46, true],  // UB
+        [3, 37, true],  // UL
+        [23, 12, false],// FR (F=23, R=12)
+        [21, 41, false],// FL (F=21, L=41)
+        [48, 14, false],// BR (B=48, R=14)
+        [50, 39, false] // BL (B=50, L=39)
+      ];
+      for (const [a, b, isU] of edges) {
+        const c1 = state[a], c2 = state[b];
+        if ((c1 === fbCol && c2 === rlCol) || (c1 === rlCol && c2 === fbCol)) {
+          return {
+            good: c1 === fbCol,
+            inSlot: !isU
+          };
+        }
+      }
+      return { good: true, inSlot: false };
+    }
+
+    // Mask non-target LL pieces (dim to 'X') unless showLL is true
+    function maskForF2L(state, slot, showLL) {
+      if (showLL) return state.slice();
+      const s = state.slice();
+      const targetPair = {
+        FR: new Set(['W', 'G', 'R']),
+        FL: new Set(['W', 'G', 'O']),
+        BR: new Set(['W', 'B', 'R']),
+        BL: new Set(['W', 'B', 'O'])
+      }[slot];
+      const edgeColors = {
+        FR: new Set(['G', 'R']),
+        FL: new Set(['G', 'O']),
+        BR: new Set(['B', 'R']),
+        BL: new Set(['B', 'O'])
+      }[slot];
+
+      // Corners: keep if it's the target corner OR doesn't contain Y (solved other F2L corners stay colored!)
+      const corners = [
+        [0, 36, 47], [2, 11, 45], [6, 18, 38], [8, 9, 20],
+        [27, 24, 44], [29, 26, 15], [33, 42, 53], [35, 17, 51]
+      ];
+      for (const idxs of corners) {
+        const cols = idxs.map(i => state[i]);
+        const isTarget = cols.every(c => targetPair.has(c));
+        const hasY = cols.includes('Y');
+        if (hasY && !isTarget) {
+          for (const i of idxs) s[i] = 'X';
+        }
+      }
+      // Edges: dim if contains Y (LL edge)
+      const edges = [
+        [1, 46], [3, 37], [5, 10], [7, 19],
+        [23, 12], [21, 41], [48, 14], [50, 39]
+      ];
+      for (const idxs of edges) {
+        const cols = idxs.map(i => state[i]);
+        const isTarget = cols.every(c => edgeColors.has(c));
+        const hasY = cols.includes('Y');
+        if (hasY && !isTarget) {
+          for (const i of idxs) s[i] = 'X';
+        }
+      }
+      // U center: dim slightly? Keep Y center visible as reference!
+      return s;
+    }
+
+    // =========================================================================
+    // 3. SVG RENDERERS (3D ISOMETRIC CUBE + FULL 4-SLOT TACTICAL TOP MAP)
+    // =========================================================================
+    const COLORS = {
+      Y: '#facc15',
+      W: '#f8fafc',
+      G: '#22c55e',
+      B: '#3b82f6',
+      R: '#ef4444',
+      O: '#f97316',
+      X: '#28354f'
+    };
+
+    function renderIsoCubeSVG(rawState, slot, size = 148, angle = 'front', showLL = false) {
+      // Rotate view if angle is left (y') or back (y2) purely for display
+      let s = maskForF2L(rawState, slot, showLL);
+      if (angle === 'left') s = applyAlg(s, "y'");
+      else if (angle === 'br') s = applyAlg(s, 'y');
+      else if (angle === 'back') s = applyAlg(s, 'y2');
+
+      // Isometric projection of 3 faces: U (top), F (front-left), R (front-right)
+      const cx = 100, cy = 100, sc = 26;
+      // Basis vectors:
+      // +x (Right): (+0.866, +0.5)
+      // +z (Front): (-0.866, +0.5)
+      // +y (Up):    (0, -1)
+      const vx = [Math.cos(Math.PI/6)*sc, Math.sin(Math.PI/6)*sc];
+      const vz = [-Math.cos(Math.PI/6)*sc, Math.sin(Math.PI/6)*sc];
+      const vy = [0, -sc];
+
+      function pt(x, y, z) {
+        return [
+          cx + (x - 1.5)*vx[0] + (y - 1.5)*vy[0] + (z - 1.5)*vz[0],
+          cy + (x - 1.5)*vx[1] + (y - 1.5)*vy[1] + (z - 1.5)*vz[1]
+        ];
+      }
+      function poly(pts, fill) {
+        const d = pts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+        return `<polygon points="${d}" fill="${fill}" stroke="#090e1c" stroke-width="2" stroke-linejoin="round"/>`;
+      }
+
+      let out = `<svg width="${size}" height="${size}" viewBox="10 12 180 176" xmlns="http://www.w3.org/2000/svg">`;
+      // U face (y=3): row r (0=B..2=F => z=0..3), col c (0=L..2=R => x=0..3)
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          const col = COLORS[s[r*3 + c]] || COLORS.X;
+          out += poly([pt(c,3,r), pt(c+1,3,r), pt(c+1,3,r+1), pt(c,3,r+1)], col);
+        }
+      }
+      // F face (z=3): row r (0=U..2=D => y=3..0), col c (0=L..2=R => x=0..3)
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          const col = COLORS[s[18 + r*3 + c]] || COLORS.X;
+          out += poly([pt(c,3-r,3), pt(c+1,3-r,3), pt(c+1,2-r,3), pt(c,2-r,3)], col);
+        }
+      }
+      // R face (x=3): row r (0=U..2=D => y=3..0), col c (0=F..2=B => z=3..0)
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          const col = COLORS[s[9 + r*3 + c]] || COLORS.X;
+          out += poly([pt(3,3-r,3-c), pt(3,3-r,2-c), pt(3,2-r,2-c), pt(3,2-r,3-c)], col);
+        }
+      }
+      out += `</svg>`;
+      return out;
+    }
+
+    // Full 4-Side Top-Down Tactical Map (shows U 3x3 + all 12 U-ring side stickers + 4 F2L slot boxes!)
+    function renderTopMapSVG(rawState, slot, size = 154, showLL = false) {
+      const s = maskForF2L(rawState, slot, showLL);
+      const cell = 30;
+      const ox = 39, oy = 39; // U face starts at (39,39), ends at (129,129)
+      const strip = 11;
+      let out = `<svg width="${size}" height="${size}" viewBox="0 0 168 168" xmlns="http://www.w3.org/2000/svg">`;
+
+      // U face 3x3
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          const col = COLORS[s[r*3 + c]] || COLORS.X;
+          out += `<rect x="${ox + c*cell}" y="${oy + r*cell}" width="${cell-2}" height="${cell-2}" rx="4" fill="${col}" stroke="#090e1c" stroke-width="1.5"/>`;
+        }
+      }
+      // Top strip (B top row: B2=47 is UBL, B1=46 is UB, B0=45 is UBR)
+      [47, 46, 45].forEach((idx, c) => {
+        out += `<rect x="${ox + c*cell + 1}" y="${oy - strip - 3}" width="${cell-4}" height="${strip}" rx="3" fill="${COLORS[s[idx]]}" stroke="#090e1c" stroke-width="1.2"/>`;
+      });
+      // Bottom strip (F top row: F0=18 UFL, F1=19 UF, F2=20 UFR)
+      [18, 19, 20].forEach((idx, c) => {
+        out += `<rect x="${ox + c*cell + 1}" y="${oy + 3*cell + 1}" width="${cell-4}" height="${strip}" rx="3" fill="${COLORS[s[idx]]}" stroke="#090e1c" stroke-width="1.2"/>`;
+      });
+      // Left strip (L top row: L0=36 UBL, L1=37 UL, L2=38 UFL)
+      [36, 37, 38].forEach((idx, r) => {
+        out += `<rect x="${ox - strip - 3}" y="${oy + r*cell + 1}" width="${strip}" height="${cell-4}" rx="3" fill="${COLORS[s[idx]]}" stroke="#090e1c" stroke-width="1.2"/>`;
+      });
+      // Right strip (R top row: R2=11 UBR, R1=10 UR, R0=9 UFR)
+      [11, 10, 9].forEach((idx, r) => {
+        out += `<rect x="${ox + 3*cell + 1}" y="${oy + r*cell + 1}" width="${strip}" height="${cell-4}" rx="3" fill="${COLORS[s[idx]]}" stroke="#090e1c" stroke-width="1.2"/>`;
+      });
+
+      // 4 F2L Slot indicators at the 4 corners of the diagram!
+      // Show corner + edge colors currently sitting inside each slot
+      const slotDefs = [
+        { key: 'BL', x: 4,   y: 4,   cIdxs: [33, 53, 42], eIdxs: [50, 39] },
+        { key: 'BR', x: 136, y: 4,   cIdxs: [35, 51, 17], eIdxs: [48, 14] },
+        { key: 'FL', x: 4,   y: 136, cIdxs: [27, 24, 44], eIdxs: [21, 41] },
+        { key: 'FR', x: 136, y: 136, cIdxs: [29, 26, 15], eIdxs: [23, 12] }
+      ];
+      for (const sd of slotDefs) {
+        const active = sd.key === slot;
+        const stroke = active ? '#38bdf8' : '#334155';
+        const sw = active ? '2.2' : '1.2';
+        const bg = active ? 'rgba(56,189,248,0.16)' : '#0f172a';
+        out += `<rect x="${sd.x}" y="${sd.y}" width="28" height="28" rx="6" fill="${bg}" stroke="${stroke}" stroke-width="${sw}" ${active ? '' : 'stroke-dasharray="3 2"'}/>`;
+        // Show mini corner (3 dots) + edge (2 dots) inside slot if pieces are in slot, or label
+        out += `<text x="${sd.x+14}" y="${sd.y+11}" text-anchor="middle" font-size="8.5" font-weight="800" fill="${active ? '#7dd3fc' : '#64748b'}" font-family="monospace">${sd.key}</text>`;
+        // Mini sticker preview of what's inside that slot (D-corner primary + E-edge primary)
+        const cCol = COLORS[s[sd.cIdxs[0]]]; // D sticker of corner in slot (White if oriented!)
+        const cSide = COLORS[s[sd.cIdxs[1]]];
+        const eCol1 = COLORS[s[sd.eIdxs[0]]];
+        const eCol2 = COLORS[s[sd.eIdxs[1]]];
+        out += `<rect x="${sd.x+3}" y="${sd.y+15}" width="6" height="9" rx="1.5" fill="${cCol}" stroke="#090e1c" stroke-width="0.8"/>`;
+        out += `<rect x="${sd.x+9}" y="${sd.y+15}" width="5" height="9" rx="1.5" fill="${cSide}" stroke="#090e1c" stroke-width="0.8"/>`;
+        out += `<rect x="${sd.x+16}" y="${sd.y+15}" width="4.5" height="9" rx="1.5" fill="${eCol1}" stroke="#090e1c" stroke-width="0.8"/>`;
+        out += `<rect x="${sd.x+20.5}" y="${sd.y+15}" width="4.5" height="9" rx="1.5" fill="${eCol2}" stroke="#090e1c" stroke-width="0.8"/>`;
+      }
+
+      // Direction markers (F / B / L / R)
+      out += `<text x="84" y="164" text-anchor="middle" font-size="9" font-weight="700" fill="#22c55e">前 F (綠)</text>`;
+      out += `<text x="84" y="11" text-anchor="middle" font-size="9" font-weight="700" fill="#60a5fa">後 B (藍)</text>`;
+      out += `</svg>`;
+      return out;
+    }
+
+    // =========================================================================
+    // 4. APPLICATION STATE & PERSISTENCE
+    // =========================================================================
+    const STORAGE_SEL = 'f2l_4slot_selection_v1';
+    const STORAGE_STATS = 'f2l_4slot_stats_v1';
+    const STORAGE_OPTS = 'f2l_4slot_opts_v1';
+    const STORAGE_FOCUS = 'f2l_4slot_weakfocus_v1';
+    const STORAGE_CUSTOM = 'f2l_4slot_custom_presets_v1';
+    const STORAGE_BOOKMARKS = 'f2l_4slot_bookmarks_v1';
+
+    // selection[caseId] = Set(['FR', 'FL', ...])
+    let selection = {};
+    let customPresets = []; // [{ id, name, selection: { [caseId]: [...] } }]
+    let bookmarks = []; // ['21-FL', '25-BR', ...]
+    let weakFocus = null; // { savedSelection: { [id]: [...] }, items: [{ id, slot, key, avg }] }
+    let displayedRevealCase = null; // tracks which case is currently shown in reveal box (current or lastSolved)
+    let history = []; // { key: '21-FL', id: 21, slot: 'FL', ms: 1850, mode: 'timer', ts: ... }
+    let mode = 'timer'; // 'timer' | 'flash'
+    let isoAngle = 'front';
+
+    let current = null; // { id, slot, auf, scramble, state, eo, revealed }
+    let lastSolved = null; // snapshot of the just-solved case so user can review its scramble & retry it
+    let timerState = 'idle'; // 'idle' | 'holding' | 'ready' | 'running'
+    let holdTimeout = null;
+    let startTime = 0;
+    let justStoppedAt = 0;
+    let rafId = null;
+
+    function isMobileViewport() {
+      return window.innerWidth <= 820;
+    }
+
+    function setMobileTab(tab) {
+      document.body.setAttribute('data-mobile-tab', tab);
+      document.getElementById('mNavPractice').classList.toggle('active', tab === 'practice');
+      document.getElementById('mNavSelect').classList.toggle('active', tab === 'select');
+      document.getElementById('mNavStats').classList.toggle('active', tab === 'stats');
+      if (tab === 'select') setSideTab('select');
+      else if (tab === 'stats') setSideTab('stats');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function toggleMobileOpts() {
+      const bar = document.getElementById('optionsBar');
+      const open = bar.classList.toggle('mobile-open');
+      document.getElementById('mobileOptsSummary').textContent = open ? '收合 ▴' : '展開 ▾';
+    }
+
+    function defaultSelection() {
+      const sel = {};
+      for (const item of F2L_DATA) sel[item.id] = new Set(SLOTS);
+      return sel;
+    }
+
+    function loadState() {
+      try {
+        const rawSel = JSON.parse(localStorage.getItem(STORAGE_SEL));
+        if (rawSel) {
+          selection = {};
+          for (const item of F2L_DATA) {
+            selection[item.id] = new Set(Array.isArray(rawSel[item.id]) ? rawSel[item.id] : []);
+          }
+        } else {
+          selection = defaultSelection();
+        }
+      } catch { selection = defaultSelection(); }
+
+      try {
+        const rawStats = JSON.parse(localStorage.getItem(STORAGE_STATS));
+        if (Array.isArray(rawStats)) history = rawStats;
+      } catch { history = []; }
+
+      try {
+        const opts = JSON.parse(localStorage.getItem(STORAGE_OPTS));
+        if (opts) {
+          document.getElementById('optRandomAuf').checked = opts.randomAuf !== false;
+          document.getElementById('optComplexScramble').checked = !!opts.complexScramble;
+          document.getElementById('optBlindLabel').checked = opts.blindLabel !== false;
+          document.getElementById('optSmartWeight').checked = !!opts.smartWeight;
+          document.getElementById('optHidePreview').checked = opts.hidePreview !== false;
+          document.getElementById('optShowLL').checked = !!opts.showLL;
+        }
+      } catch {}
+      try {
+        const rawFocus = JSON.parse(localStorage.getItem(STORAGE_FOCUS));
+        if (rawFocus && rawFocus.savedSelection && Array.isArray(rawFocus.items)) {
+          weakFocus = rawFocus;
+        }
+      } catch { weakFocus = null; }
+
+      try {
+        const rawCustom = JSON.parse(localStorage.getItem(STORAGE_CUSTOM));
+        if (Array.isArray(rawCustom)) customPresets = rawCustom;
+      } catch { customPresets = []; }
+
+      try {
+        const rawBm = JSON.parse(localStorage.getItem(STORAGE_BOOKMARKS));
+        if (Array.isArray(rawBm)) bookmarks = rawBm;
+      } catch { bookmarks = []; }
+
+      syncToggleStyles();
+    }
+
+    function saveBookmarks() {
+      localStorage.setItem(STORAGE_BOOKMARKS, JSON.stringify(bookmarks));
+    }
+
+    function isBookmarked(key) {
+      return bookmarks.includes(key);
+    }
+
+    function updateBookmarkBtn() {
+      const btn = document.getElementById('bookmarkBtn');
+      if (!displayedRevealCase || !displayedRevealCase.revealed) {
+        btn.style.display = 'none';
+        return;
+      }
+      btn.style.display = 'inline-flex';
+      const on = isBookmarked(displayedRevealCase.key);
+      btn.classList.toggle('star-on', on);
+      btn.textContent = on ? '⭐ 已收藏 (B)' : '☆ 收藏這題 (B)';
+    }
+
+    function toggleDisplayedBookmark() {
+      if (!displayedRevealCase || !displayedRevealCase.revealed) return;
+      const key = displayedRevealCase.key;
+      const idx = bookmarks.indexOf(key);
+      if (idx >= 0) bookmarks.splice(idx, 1);
+      else bookmarks.push(key);
+      saveBookmarks();
+      updateBookmarkBtn();
+      renderBookmarks();
+    }
+
+    function removeBookmark(key) {
+      const idx = bookmarks.indexOf(key);
+      if (idx >= 0) {
+        bookmarks.splice(idx, 1);
+        saveBookmarks();
+        updateBookmarkBtn();
+        renderBookmarks();
+      }
+    }
+
+    function jumpToBookmark(key) {
+      const [idStr, slot] = key.split('-');
+      stopTimerSilently();
+      generateCase(Number(idStr), slot);
+      current.revealed = true;
+      renderCurrent();
+      if (isMobileViewport()) setMobileTab('practice');
+      if (mode === 'flash') startFlashTimer();
+    }
+
+    function practiceBookmarks() {
+      if (!bookmarks.length) return;
+      if (weakFocus) {
+        weakFocus = null;
+        saveFocus();
+      }
+      for (const item of F2L_DATA) selection[item.id] = new Set();
+      for (const key of bookmarks) {
+        const [idStr, slot] = key.split('-');
+        const id = Number(idStr);
+        if (selection[id]) selection[id].add(slot);
+      }
+      saveSelection();
+      for (const item of F2L_DATA) updateCardUI(item.id);
+      renderFocusBanner();
+      if (isMobileViewport()) setMobileTab('practice');
+      nextCase();
+    }
+
+    function clearBookmarks() {
+      if (!bookmarks.length) return;
+      if (!confirm('確定要清空所有待練收藏嗎？')) return;
+      bookmarks = [];
+      saveBookmarks();
+      updateBookmarkBtn();
+      renderBookmarks();
+    }
+
+    function renderBookmarks() {
+      const box = document.getElementById('bookmarkBox');
+      if (!bookmarks.length) {
+        box.classList.remove('has-items');
+        return;
+      }
+      box.classList.add('has-items');
+      document.getElementById('bookmarkTitle').textContent = `⭐ 待練收藏清單 (${bookmarks.length})`;
+      document.getElementById('bookmarkChips').innerHTML = bookmarks.map(key => {
+        const [id, slot] = key.split('-');
+        return `
+          <span class="bookmark-chip" onclick="jumpToBookmark('${key}')" title="點擊立刻跳到這題練習">
+            <span>F2L ${id} · ${slot}</span>
+            <span class="preset-del" title="移除收藏" onclick="event.stopPropagation(); removeBookmark('${key}')">×</span>
+          </span>
+        `;
+      }).join('');
+    }
+
+    function saveCustomPresets() {
+      localStorage.setItem(STORAGE_CUSTOM, JSON.stringify(customPresets));
+    }
+
+    function renderCustomPresets() {
+      const wrap = document.getElementById('customPresetsWrap');
+      if (!customPresets.length) {
+        wrap.style.display = 'none';
+        wrap.innerHTML = '';
+        return;
+      }
+      wrap.style.display = 'flex';
+      wrap.innerHTML = customPresets.map((p, idx) => `
+        <button class="preset-btn custom" onclick="applyCustomPreset(${idx})">
+          <span>📌 ${p.name.replace(/</g, '&lt;')}</span>
+          <span class="preset-del" title="刪除此自訂題組" onclick="event.stopPropagation(); deleteCustomPreset(${idx})">×</span>
+        </button>
+      `).join('');
+    }
+
+    function saveCurrentAsCustomPreset() {
+      const pool = getPool();
+      if (!pool.length) {
+        alert('請先勾選至少一個 Case 與槽位，再儲存自訂題組喔！');
+        return;
+      }
+      const name = prompt(`幫這組 ${pool.length} 個題目取個名字（例如：後槽練習、白朝上分離）：`);
+      if (!name || !name.trim()) return;
+      const plain = {};
+      for (const item of F2L_DATA) {
+        const arr = Array.from(selection[item.id] || []);
+        if (arr.length) plain[item.id] = arr;
+      }
+      customPresets.push({ name: name.trim().slice(0, 24), selection: plain });
+      saveCustomPresets();
+      renderCustomPresets();
+    }
+
+    function applyCustomPreset(idx) {
+      const p = customPresets[idx];
+      if (!p) return;
+      if (weakFocus) {
+        weakFocus = null;
+        saveFocus();
+      }
+      for (const item of F2L_DATA) {
+        selection[item.id] = new Set(Array.isArray(p.selection[item.id]) ? p.selection[item.id] : []);
+        updateCardUI(item.id);
+      }
+      saveSelection();
+      renderFocusBanner();
+      nextCase();
+    }
+
+    function deleteCustomPreset(idx) {
+      customPresets.splice(idx, 1);
+      saveCustomPresets();
+      renderCustomPresets();
+    }
+
+    function saveFocus() {
+      if (weakFocus) localStorage.setItem(STORAGE_FOCUS, JSON.stringify(weakFocus));
+      else localStorage.removeItem(STORAGE_FOCUS);
+    }
+
+    function renderFocusBanner() {
+      const banner = document.getElementById('focusBanner');
+      const exitBtn = document.getElementById('weakExitBtn');
+      const focusBtn = document.getElementById('weakFocusBtn');
+      if (!weakFocus) {
+        banner.classList.remove('active');
+        if (exitBtn) exitBtn.style.display = 'none';
+        if (focusBtn) focusBtn.textContent = '🎯 一鍵專練最慢前 8 個';
+        updatePoolBadge(getPool().length);
+        return;
+      }
+      banner.classList.add('active');
+      if (exitBtn) exitBtn.style.display = 'inline-flex';
+      if (focusBtn) focusBtn.textContent = '🔄 重新抓取最慢前 8 個';
+      document.getElementById('focusBannerTitle').textContent =
+        `🎯 弱點專練模式中（目前鎖定最慢前 ${weakFocus.items.length} 組）`;
+      const perKey = getPerKeyStats();
+      document.getElementById('focusChips').innerHTML = weakFocus.items.map(it => {
+        const st = perKey[it.key];
+        const avgTxt = st ? fmtMs(st.avg) + 's' : fmtMs(it.avg) + 's';
+        const isCur = current && current.key === it.key && current.revealed;
+        return `<span class="focus-chip ${isCur ? 'current' : ''}">F2L ${it.id} · ${it.slot} (${avgTxt})</span>`;
+      }).join('');
+      updatePoolBadge(getPool().length);
+    }
+
+    function saveSelection() {
+      const plain = {};
+      for (const id of Object.keys(selection)) plain[id] = Array.from(selection[id]);
+      localStorage.setItem(STORAGE_SEL, JSON.stringify(plain));
+    }
+    function saveStats() {
+      localStorage.setItem(STORAGE_STATS, JSON.stringify(history.slice(-1500)));
+    }
+    function saveOpts() {
+      localStorage.setItem(STORAGE_OPTS, JSON.stringify({
+        randomAuf: document.getElementById('optRandomAuf').checked,
+        complexScramble: document.getElementById('optComplexScramble').checked,
+        blindLabel: document.getElementById('optBlindLabel').checked,
+        smartWeight: document.getElementById('optSmartWeight').checked,
+        hidePreview: document.getElementById('optHidePreview').checked,
+        showLL: document.getElementById('optShowLL').checked
+      }));
+    }
+
+    function applyPreviewVisibility() {
+      const hide = document.getElementById('optHidePreview').checked && mode === 'timer';
+      document.getElementById('stageGrid').classList.toggle('no-preview', hide);
+    }
+
+    function syncToggleStyles() {
+      [
+        ['pillAuf', 'optRandomAuf'],
+        ['pillComplex', 'optComplexScramble'],
+        ['pillBlind', 'optBlindLabel'],
+        ['pillWeak', 'optSmartWeight'],
+        ['pillHidePrev', 'optHidePreview'],
+        ['pillLL', 'optShowLL']
+      ].forEach(([pillId, inpId]) => {
+        document.getElementById(pillId).classList.toggle('on', document.getElementById(inpId).checked);
+      });
+      const isComplex = document.getElementById('optComplexScramble').checked;
+      document.getElementById('scrambleModeLabel').textContent = isComplex
+        ? '複雜防猜打亂（白底綠前 · 前後混淆防猜題）'
+        : '極短順手打亂（白底綠前 · 0 個 B 轉）';
+      applyPreviewVisibility();
+    }
+
+    // =========================================================================
+    // 5. POOL & SMART WEIGHTED SAMPLING
+    // =========================================================================
+    function getPool() {
+      const pool = [];
+      for (const item of F2L_DATA) {
+        const set = selection[item.id];
+        if (!set) continue;
+        for (const sl of SLOTS) {
+          if (set.has(sl)) pool.push({ id: item.id, slot: sl, key: `${item.id}-${sl}` });
+        }
+      }
+      return pool;
+    }
+
+    function getPerKeyStats() {
+      const map = {};
+      for (const h of history) {
+        if (!map[h.key]) map[h.key] = { sum: 0, cnt: 0, times: [] };
+        map[h.key].sum += h.ms;
+        map[h.key].cnt += 1;
+        map[h.key].times.push(h.ms);
+      }
+      for (const k of Object.keys(map)) {
+        map[k].avg = map[k].sum / map[k].cnt;
+      }
+      return map;
+    }
+
+    function pickNextFromPool(pool) {
+      if (!pool.length) return null;
+      const smart = document.getElementById('optSmartWeight').checked;
+      // Avoid immediate exact repeat when pool > 1
+      let candidates = pool;
+      if (pool.length > 1 && current) {
+        candidates = pool.filter(p => !(p.id === current.id && p.slot === current.slot));
+      }
+      if (!smart) {
+        return candidates[Math.floor(Math.random() * candidates.length)];
+      }
+      const stats = getPerKeyStats();
+      const weights = candidates.map(p => {
+        const st = stats[p.key];
+        if (!st) return 4.5; // Never practiced -> high priority
+        // Slower average -> higher weight (seconds squared, clamped)
+        const sec = Math.min(Math.max(st.avg / 1000, 0.5), 10);
+        return sec * sec;
+      });
+      const total = weights.reduce((a, b) => a + b, 0);
+      let r = Math.random() * total;
+      for (let i = 0; i < candidates.length; i++) {
+        r -= weights[i];
+        if (r <= 0) return candidates[i];
+      }
+      return candidates[candidates.length - 1];
+    }
+
+    function generateCase(itemId, slot, forceAuf = null) {
+      const item = F2L_DATA.find(x => x.id === itemId);
+      const slotData = item.slots[slot];
+      const randomAuf = document.getElementById('optRandomAuf').checked;
+      const aufChoices = ['', 'U', "U'", 'U2'];
+      const auf = forceAuf !== null
+        ? forceAuf
+        : (randomAuf ? aufChoices[Math.floor(Math.random() * 4)] : '');
+      const useComplex = document.getElementById('optComplexScramble').checked;
+      const scramble = useComplex
+        ? buildComplexScramble(item, slot, auf)
+        : simplifyMoves(slotData.setup + (auf ? ' ' + auf : ''));
+      const state = applyAlg(solvedCube(), scramble);
+      const eo = detectSlotEO(state, slot);
+      const blind = document.getElementById('optBlindLabel').checked;
+      current = {
+        id: itemId,
+        slot,
+        key: `${itemId}-${slot}`,
+        auf,
+        scramble,
+        state,
+        eo,
+        revealed: !blind
+      };
+      renderCurrent();
+    }
+
+    function nextCase() {
+      stopTimerSilently();
+      const pool = getPool();
+      updatePoolBadge(pool.length);
+      if (!pool.length) {
+        current = null;
+        document.getElementById('scrambleText').textContent = '請先在右側勾選至少一個 F2L Case 與槽位';
+        document.getElementById('scrambleMeta').textContent = '';
+        document.getElementById('isoCubeWrap').innerHTML = '';
+        document.getElementById('topMapWrap').innerHTML = '';
+        document.getElementById('revealBody').innerHTML = '<div class="empty-msg">尚未選擇練習題池</div>';
+        return;
+      }
+      const picked = pickNextFromPool(pool);
+      generateCase(picked.id, picked.slot);
+      if (mode === 'flash') {
+        startFlashTimer();
+      }
+    }
+
+    function retrySameCase() {
+      if (!current) return;
+      stopTimerSilently();
+      generateCase(current.id, current.slot, current.auf);
+      if (mode === 'flash') startFlashTimer();
+    }
+
+    function retryLastSolved() {
+      if (!lastSolved) return;
+      stopTimerSilently();
+      generateCase(lastSolved.id, lastSolved.slot, lastSolved.auf);
+      // Keep answer visible so user can try out the algorithm while practicing it
+      current.revealed = true;
+      renderCurrent();
+      if (isMobileViewport()) setMobileTab('practice');
+      if (mode === 'flash') startFlashTimer();
+    }
+
+    function updatePoolBadge(n) {
+      const el = document.getElementById('poolBadge');
+      const mLbl = document.getElementById('mNavSelectLbl');
+      if (weakFocus) {
+        el.innerHTML = `<span style="color:#fda4af;font-weight:700;">🎯 弱點專練中：${n} 組</span>`;
+        if (mLbl) mLbl.textContent = `專練(${n})`;
+      } else {
+        el.textContent = `已選題池：${n} 組（Case × 槽位）`;
+        if (mLbl) mLbl.textContent = `選題(${n})`;
+      }
+    }
+
+    // =========================================================================
+    // 6. RENDERING CURRENT CASE, VISUALS, REVEAL & SELECTOR
+    // =========================================================================
+    function renderCurrent() {
+      if (!current) return;
+      const item = F2L_DATA.find(x => x.id === current.id);
+      const showLL = document.getElementById('optShowLL').checked;
+
+      // Scramble card
+      const moveCount = current.scramble ? current.scramble.split(/\s+/).length : 0;
+      document.getElementById('scrambleText').textContent = current.scramble || '(已在起始位)';
+      document.getElementById('scrambleMeta').textContent = `${moveCount} 步` + (current.revealed ? ` · F2L ${current.id} (${current.slot})` : ' · 盲測中');
+
+      // Visuals
+      document.getElementById('isoCubeWrap').innerHTML = renderIsoCubeSVG(current.state, current.slot, 146, isoAngle, showLL);
+      document.getElementById('topMapWrap').innerHTML = renderTopMapSVG(current.state, current.slot, 152, showLL);
+
+      // Reveal box
+      renderReveal(item);
+      if (weakFocus) renderFocusBanner();
+    }
+
+    function renderReveal(item, opts = {}) {
+      const target = opts.caseObj || current;
+      const isLast = !!opts.isLast;
+      displayedRevealCase = target;
+      const badges = document.getElementById('revealBadges');
+      const body = document.getElementById('revealBody');
+      const btn = document.getElementById('revealToggleBtn');
+
+      if (!target.revealed) {
+        badges.innerHTML = `<span style="font-size:0.84rem;color:var(--muted);">解答與 SpeedCubeDB 公式（盲測隱藏中）</span>`;
+        body.innerHTML = `<div class="hidden-placeholder">停錶後自動顯示解答，或按 <span class="kbd">H</span> 立即偷看提示。</div>`;
+        btn.textContent = '👁 展開答案';
+        updateBookmarkBtn();
+        return;
+      }
+
+      btn.textContent = isLast ? '👁 看目前這題答案' : '🙈 隱藏答案';
+      updateBookmarkBtn();
+      const preAuf = invU(target.auf);
+      const preText = preAuf ? `前置補 ${preAuf}` : '免補 U';
+      const eoBadge = target.eo.good
+        ? `<span class="badge eo-good">好邊 Good EO（&lt;R,U&gt;/&lt;L,U&gt;）</span>`
+        : `<span class="badge eo-bad">壞邊 Bad EO（需 Rotation-Free / 轉體）</span>`;
+
+      badges.innerHTML = `
+        ${isLast ? '<span class="badge" style="background:rgba(255,255,255,0.1);color:#f8fafc;">上一題</span>' : ''}
+        <span class="badge case">F2L ${target.id}</span>
+        <span class="badge slot">${SLOT_NAMES[target.slot]}</span>
+        ${eoBadge}
+        <span class="badge auf">標準位：${preText}</span>
+      `;
+
+      const lastScramBar = isLast ? `
+        <div class="alg-row" style="background:rgba(56,189,248,0.08);border-color:rgba(56,189,248,0.35);margin-bottom:8px;">
+          <div>
+            <span style="font-size:0.76rem;color:var(--muted);margin-right:8px;">上一題打亂：</span>
+            <span class="alg-seq" style="color:#7dd3fc;">${target.scramble || '(起始位)'}</span>
+          </div>
+          <button class="btn sm primary" onclick="retryLastSolved()" title="把上一題載回主畫面重練並保留公式 (快捷鍵 P)">🔁 載回上一題重練 (P)</button>
+        </div>
+      ` : '';
+
+      const algs = item.slots[target.slot].algs || [];
+      body.innerHTML = lastScramBar + `<div class="alg-list">` + algs.map((alg, idx) => {
+        const hasRot = /\b[xyz][2']?|\b[du][2']?/.test(alg);
+        const mergedInfo = mergePreAufWithAlg(preAuf, alg);
+        const showMerged = Boolean(preAuf && mergedInfo.merged !== alg);
+        return `
+          <div class="alg-row">
+            <div>
+              <div class="alg-seq">${idx === 0 ? '★ ' : ''}${alg}</div>
+              ${showMerged ? `<div class="tag-cancel">↳ 含本題 AUF 合併起手：${mergedInfo.merged}</div>` : ''}
+            </div>
+            <div class="alg-meta">
+              ${hasRot ? '<span class="tag-rot">含轉體</span>' : '<span class="tag-rf">Rotation-Free</span>'}
+            </div>
+          </div>
+        `;
+      }).join('') + `</div>`;
+    }
+
+    function toggleReveal() {
+      if (!current) return;
+      current.revealed = !current.revealed;
+      renderCurrent();
+    }
+
+    function setIsoAngle(ang) {
+      isoAngle = ang;
+      document.getElementById('viewFrontBtn').classList.toggle('active', ang === 'front');
+      document.getElementById('viewLeftBtn').classList.toggle('active', ang === 'left');
+      document.getElementById('viewBrBtn').classList.toggle('active', ang === 'br');
+      document.getElementById('viewBackBtn').classList.toggle('active', ang === 'back');
+      if (current) renderCurrent();
+    }
+
+    function setMode(m) {
+      stopTimerSilently();
+      mode = m;
+      document.getElementById('modeTimerBtn').classList.toggle('active', m === 'timer');
+      document.getElementById('modeFlashBtn').classList.toggle('active', m === 'flash');
+      document.getElementById('scrambleCard').style.display = m === 'timer' ? 'block' : 'none';
+      document.getElementById('timerDigits').textContent = '0.00';
+      applyPreviewVisibility();
+      if (m === 'timer') {
+        document.getElementById('timerHint').innerHTML =
+          '長按計時區 / <span class="kbd">Space</span> 變綠 → 放開計時 → 解完點擊或按鍵停錶';
+        if (current) renderCurrent();
+      } else {
+        document.getElementById('timerHint').innerHTML =
+          '看魔方圖秒認 → 想好公式後點計時區 / 按 <span class="kbd">Space</span> 停錶對答案 → 再點換下一題';
+        nextCase();
+      }
+    }
+
+    function setSideTab(tab) {
+      document.getElementById('tabSelectBtn').classList.toggle('active', tab === 'select');
+      document.getElementById('tabStatsBtn').classList.toggle('active', tab === 'stats');
+      document.getElementById('sideSelect').style.display = tab === 'select' ? 'block' : 'none';
+      document.getElementById('sideStats').style.display = tab === 'stats' ? 'block' : 'none';
+      if (tab === 'stats') renderStats();
+    }
+
+    // Build all 41 case selector cards
+    function renderCaseSelector() {
+      const container = document.getElementById('casesContainer');
+      const perKey = getPerKeyStats();
+      const subgroups = ['Free Pairs', 'Disconnected Pairs', 'Connected Pairs', 'Corner In Slot', 'Edge In Slot', 'Pieces In Slot'];
+
+      let html = '';
+      for (const sg of subgroups) {
+        const items = F2L_DATA.filter(x => x.subgroup === sg);
+        html += `
+          <div class="subgroup-block">
+            <div class="subgroup-head">
+              <div class="subgroup-title">${SUBGROUP_ZH[sg] || sg} <span style="color:var(--muted);font-weight:500;">(${items.length})</span></div>
+              <div style="display:flex;gap:4px;">
+                <button class="btn sm" onclick="toggleSubgroup('${sg}', true)">全選</button>
+                <button class="btn sm" onclick="toggleSubgroup('${sg}', false)">取消</button>
+              </div>
+            </div>
+            <div class="case-grid">
+        `;
+        for (const item of items) {
+          const selSet = selection[item.id] || new Set();
+          const hasAny = selSet.size > 0;
+          // Average across slots for this case
+          let sum = 0, cnt = 0;
+          for (const sl of SLOTS) {
+            const st = perKey[`${item.id}-${sl}`];
+            if (st) { sum += st.sum; cnt += st.cnt; }
+          }
+          const avgStr = cnt ? (sum / cnt / 1000).toFixed(2) + 's' : '';
+          const previewState = applyAlg(solvedCube(), item.slots.FR.setup);
+          const miniSvg = renderIsoCubeSVG(previewState, 'FR', 58, 'front', false);
+
+          html += `
+            <div class="case-card ${hasAny ? 'has-selected' : ''}" id="card-${item.id}">
+              <div class="case-card-top" onclick="toggleCaseAllSlots(${item.id})" title="點擊全選/取消 F2L ${item.id} 四個槽位">
+                <span class="case-num">F2L ${item.id}</span>
+                <span class="case-avg">${avgStr}</span>
+              </div>
+              <div class="case-mini-svg" onclick="toggleCaseAllSlots(${item.id})">${miniSvg}</div>
+              <div class="slot-pills">
+                ${SLOTS.map(sl => `
+                  <button class="slot-pill ${selSet.has(sl) ? 'on' : ''}"
+                    onclick="toggleCaseSlot(${item.id}, '${sl}')"
+                    title="F2L ${item.id} - ${SLOT_NAMES[sl]}">${sl}</button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }
+        html += `</div></div>`;
+      }
+      container.innerHTML = html;
+      updatePoolBadge(getPool().length);
+    }
+
+    function updateCardUI(id) {
+      const card = document.getElementById(`card-${id}`);
+      if (!card) return;
+      const selSet = selection[id] || new Set();
+      card.classList.toggle('has-selected', selSet.size > 0);
+      const pills = card.querySelectorAll('.slot-pill');
+      SLOTS.forEach((sl, i) => pills[i].classList.toggle('on', selSet.has(sl)));
+      // Also refresh live average on card
+      const perKey = getPerKeyStats();
+      let sum = 0, cnt = 0;
+      for (const sl of SLOTS) {
+        const st = perKey[`${id}-${sl}`];
+        if (st) { sum += st.sum; cnt += st.cnt; }
+      }
+      const avgEl = card.querySelector('.case-avg');
+      if (avgEl) avgEl.textContent = cnt ? (sum / cnt / 1000).toFixed(2) + 's' : '';
+      updatePoolBadge(getPool().length);
+    }
+
+    function toggleCaseSlot(id, slot) {
+      if (!selection[id]) selection[id] = new Set();
+      if (selection[id].has(slot)) selection[id].delete(slot);
+      else selection[id].add(slot);
+      saveSelection();
+      updateCardUI(id);
+      if (!current || !selection[current.id]?.has(current.slot)) nextCase();
+    }
+
+    function toggleCaseAllSlots(id) {
+      const set = selection[id] || new Set();
+      if (set.size > 0) selection[id] = new Set();
+      else selection[id] = new Set(SLOTS);
+      saveSelection();
+      updateCardUI(id);
+      if (!current || !selection[current.id]?.has(current.slot)) nextCase();
+    }
+
+    function toggleSubgroup(sg, enable) {
+      for (const item of F2L_DATA) {
+        if (item.subgroup === sg) {
+          selection[item.id] = enable ? new Set(SLOTS) : new Set();
+          updateCardUI(item.id);
+        }
+      }
+      saveSelection();
+      nextCase();
+    }
+
+    function toggleGlobalSlot(slot) {
+      // If any currently active case has this slot unselected, select it on all active cases (or all 41 if none active)
+      const activeIds = F2L_DATA.filter(x => selection[x.id]?.size > 0).map(x => x.id);
+      const targetIds = activeIds.length ? activeIds : F2L_DATA.map(x => x.id);
+      const allHave = targetIds.every(id => selection[id].has(slot));
+      for (const id of targetIds) {
+        if (allHave) selection[id].delete(slot);
+        else selection[id].add(slot);
+        updateCardUI(id);
+      }
+      saveSelection();
+      nextCase();
+    }
+
+    function applyPreset(name) {
+      if (weakFocus) {
+        weakFocus = null;
+        saveFocus();
+      }
+      for (const item of F2L_DATA) selection[item.id] = new Set();
+      if (name === 'all_4slots') {
+        F2L_DATA.forEach(x => selection[x.id] = new Set(SLOTS));
+      } else if (name === 'all_fr') {
+        F2L_DATA.forEach(x => selection[x.id] = new Set(['FR']));
+      } else if (name === 'front_slots') {
+        F2L_DATA.forEach(x => selection[x.id] = new Set(['FR', 'FL']));
+      } else if (name === 'back_slots') {
+        F2L_DATA.forEach(x => selection[x.id] = new Set(['BR', 'BL']));
+      }
+      saveSelection();
+      for (const item of F2L_DATA) updateCardUI(item.id);
+      renderFocusBanner();
+      nextCase();
+    }
+
+    // =========================================================================
+    // 7. TIMER ENGINE (SPACEBAR & TOUCH/CLICK + FLASHCARD MODE)
+    // =========================================================================
+    const timerBox = document.getElementById('timerBox');
+    const timerDigits = document.getElementById('timerDigits');
+
+    function fmtMs(ms) {
+      return (ms / 1000).toFixed(2);
+    }
+
+    function tickTimer() {
+      if (timerState !== 'running') return;
+      timerDigits.textContent = fmtMs(performance.now() - startTime);
+      rafId = requestAnimationFrame(tickTimer);
+    }
+
+    function startTimer() {
+      if (!current) return;
+      if (mode === 'timer' && document.getElementById('optBlindLabel').checked) {
+        current.revealed = false;
+        renderCurrent();
+      }
+      timerState = 'running';
+      startTime = performance.now();
+      timerBox.className = 'timer-box running';
+      rafId = requestAnimationFrame(tickTimer);
+    }
+
+    function startFlashTimer() {
+      stopTimerSilently();
+      if (!current) return;
+      current.revealed = false;
+      renderCurrent();
+      startTimer();
+    }
+
+    function stopTimer(record = true) {
+      if (timerState !== 'running') return;
+      const elapsed = performance.now() - startTime;
+      cancelAnimationFrame(rafId);
+      timerState = 'idle';
+      justStoppedAt = performance.now();
+      timerBox.className = 'timer-box';
+      timerDigits.textContent = fmtMs(elapsed);
+
+      if (record && current && elapsed >= 80) {
+        history.push({
+          key: current.key,
+          id: current.id,
+          slot: current.slot,
+          ms: Math.round(elapsed),
+          mode,
+          ts: Date.now()
+        });
+        saveStats();
+        updateCardUI(current.id);
+        current.revealed = true;
+        renderCurrent();
+        if (document.getElementById('sideStats').style.display !== 'none') renderStats();
+      }
+
+      if (mode === 'timer') {
+        const justSolved = { ...current, revealed: true };
+        lastSolved = justSolved;
+        const justItem = F2L_DATA.find(x => x.id === justSolved.id);
+        const pool = getPool();
+        if (pool.length) {
+          const picked = pickNextFromPool(pool);
+          generateCase(picked.id, picked.slot);
+          // Pin reveal box to show the case you JUST finished along with its scramble & retry button!
+          renderReveal(justItem, { caseObj: justSolved, isLast: true });
+        }
+      }
+      // In flash mode, stopping timer reveals current answer; next Space press advances to next card!
+    }
+
+    function stopTimerSilently() {
+      clearTimeout(holdTimeout);
+      cancelAnimationFrame(rafId);
+      timerState = 'idle';
+      justStoppedAt = performance.now();
+      timerBox.className = 'timer-box';
+    }
+
+    function beginHold() {
+      if (!current) return;
+      if (mode === 'flash') {
+        if (timerState === 'running') {
+          stopTimer(true);
+        } else {
+          nextCase();
+        }
+        return;
+      }
+      if (timerState === 'running') {
+        stopTimer(true);
+        return;
+      }
+      if (performance.now() - justStoppedAt < 260) return;
+      if (timerState !== 'idle') return;
+      timerState = 'holding';
+      timerBox.className = 'timer-box holding';
+      holdTimeout = setTimeout(() => {
+        if (timerState === 'holding') {
+          timerState = 'ready';
+          timerBox.className = 'timer-box ready';
+          timerDigits.textContent = '0.00';
+        }
+      }, 180);
+    }
+
+    function endHold() {
+      if (mode === 'flash') return;
+      clearTimeout(holdTimeout);
+      if (timerState === 'ready') {
+        startTimer();
+      } else if (timerState === 'holding') {
+        timerState = 'idle';
+        timerBox.className = 'timer-box';
+      }
+    }
+
+    // Keyboard controls
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (e.repeat) return;
+        beginHold();
+      } else if (timerState === 'running') {
+        // Any key stops timer when running
+        e.preventDefault();
+        stopTimer(true);
+      } else if (e.key === 'n' || e.key === 'N' || e.code === 'ArrowRight') {
+        e.preventDefault();
+        nextCase();
+      } else if (e.key === 'h' || e.key === 'H') {
+        e.preventDefault();
+        toggleReveal();
+      } else if (e.key === 'b' || e.key === 'B') {
+        e.preventDefault();
+        toggleDisplayedBookmark();
+      } else if (e.key === 'p' || e.key === 'P') {
+        e.preventDefault();
+        retryLastSolved();
+      } else if (e.key === 'r' || e.key === 'R') {
+        e.preventDefault();
+        retrySameCase();
+      } else if (e.code === 'Delete' || e.code === 'Backspace') {
+        e.preventDefault();
+        deleteLastSolve();
+      }
+    });
+
+    document.addEventListener('keyup', (e) => {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        endHold();
+      }
+    });
+
+    timerBox.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
+      e.preventDefault();
+      beginHold();
+    });
+    window.addEventListener('pointerup', () => endHold());
+    window.addEventListener('pointercancel', () => endHold());
+
+    // =========================================================================
+    // 8. STATS & WEAKNESS ANALYTICS
+    // =========================================================================
+    function calcAo(arr, n) {
+      if (arr.length < n) return null;
+      const slice = arr.slice(-n).sort((a, b) => a - b);
+      const trimmed = slice.slice(1, -1);
+      return trimmed.reduce((a, b) => a + b, 0) / trimmed.length;
+    }
+
+    function renderStats() {
+      const times = history.map(h => h.ms);
+      document.getElementById('statCount').textContent = times.length;
+      document.getElementById('statMean').textContent = times.length ? fmtMs(times.reduce((a,b)=>a+b,0)/times.length) + 's' : '-';
+      const ao5 = calcAo(times, 5);
+      const ao12 = calcAo(times, 12);
+      document.getElementById('statAo5').textContent = ao5 ? fmtMs(ao5) + 's' : '-';
+      document.getElementById('statAo12').textContent = ao12 ? fmtMs(ao12) + 's' : '-';
+
+      // Per-slot averages
+      const slotBars = document.getElementById('slotBars');
+      slotBars.innerHTML = SLOTS.map(sl => {
+        const sub = history.filter(h => h.slot === sl);
+        const avg = sub.length ? fmtMs(sub.reduce((a,b)=>a+b.ms,0)/sub.length) + 's' : '-';
+        return `
+          <div class="slot-stat">
+            <div class="slot-stat-name">${sl}</div>
+            <div class="slot-stat-time">${avg}</div>
+            <div class="slot-stat-cnt">${sub.length} 次</div>
+          </div>
+        `;
+      }).join('');
+
+      // Weakest (Case x Slot)
+      const perKey = getPerKeyStats();
+      const ranked = Object.entries(perKey)
+        .map(([key, st]) => {
+          const [id, slot] = key.split('-');
+          return { key, id: Number(id), slot, avg: st.avg, cnt: st.cnt };
+        })
+        .sort((a, b) => b.avg - a.avg);
+
+      const weakList = document.getElementById('weakList');
+      if (!ranked.length) {
+        weakList.innerHTML = '<div class="empty-msg">開始計時練習後，這裡會自動幫你排行最慢的「Case × 槽位」弱點。</div>';
+      } else {
+        weakList.innerHTML = ranked.slice(0, 20).map((r, i) => `
+          <div class="stat-row">
+            <div><strong>#${i+1}</strong> · <span style="color:#7dd3fc;font-weight:700;">F2L ${r.id}</span> · <span style="color:#c7d2fe;">${r.slot}</span></div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span style="color:var(--muted);font-size:0.74rem;">${r.cnt} 次</span>
+              <span style="font-family:var(--mono);font-weight:800;color:${i<3?'#fda4af':'#f8fafc'};">${fmtMs(r.avg)}s</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Recent history
+      const histList = document.getElementById('historyList');
+      if (!history.length) {
+        histList.innerHTML = '<div class="empty-msg">尚無練習紀錄</div>';
+      } else {
+        histList.innerHTML = history.slice(-30).reverse().map((h, i) => `
+          <div class="stat-row">
+            <div>
+              <span style="color:var(--muted);font-size:0.72rem;">#${history.length - i}</span>
+              <strong style="margin-left:6px;">F2L ${h.id}</strong>
+              <span style="color:#c7d2fe;margin-left:4px;">${h.slot}</span>
+              <span style="color:var(--muted);font-size:0.72rem;margin-left:4px;">${h.mode === 'flash' ? '⚡看圖' : '⏱實轉'}</span>
+            </div>
+            <span style="font-family:var(--mono);font-weight:700;">${fmtMs(h.ms)}s</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function selectWeakestTop8() {
+      const perKey = getPerKeyStats();
+      const ranked = Object.entries(perKey)
+        .map(([key, st]) => {
+          const [id, slot] = key.split('-');
+          return { key, id: Number(id), slot, avg: st.avg };
+        })
+        .sort((a, b) => b.avg - a.avg)
+        .slice(0, 8);
+      if (!ranked.length) {
+        alert('目前還沒有足夠的計時紀錄，先刷幾題就能自動抓出弱點喔！');
+        return;
+      }
+      // Snapshot current selection ONLY if not already in weakFocus (so re-running preserves original pool!)
+      let saved = weakFocus ? weakFocus.savedSelection : {};
+      if (!weakFocus) {
+        for (const item of F2L_DATA) {
+          saved[item.id] = Array.from(selection[item.id] || []);
+        }
+      }
+      weakFocus = { savedSelection: saved, items: ranked };
+      saveFocus();
+
+      for (const item of F2L_DATA) selection[item.id] = new Set();
+      for (const r of ranked) selection[r.id].add(r.slot);
+      saveSelection();
+      for (const item of F2L_DATA) updateCardUI(item.id);
+      renderFocusBanner();
+      if (isMobileViewport()) setMobileTab('practice');
+      else setSideTab('select');
+      nextCase();
+    }
+
+    function exitWeakFocus() {
+      if (!weakFocus) return;
+      const saved = weakFocus.savedSelection || {};
+      for (const item of F2L_DATA) {
+        selection[item.id] = new Set(Array.isArray(saved[item.id]) ? saved[item.id] : []);
+        updateCardUI(item.id);
+      }
+      weakFocus = null;
+      saveFocus();
+      saveSelection();
+      renderFocusBanner();
+      nextCase();
+    }
+
+    function deleteLastSolve() {
+      if (!history.length) return;
+      const removed = history.pop();
+      saveStats();
+      updateCardUI(removed.id);
+      timerDigits.textContent = history.length ? fmtMs(history[history.length - 1].ms) : '0.00';
+      if (document.getElementById('sideStats').style.display !== 'none') renderStats();
+    }
+
+    function exportBackup() {
+      const payload = {
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        selection: JSON.parse(localStorage.getItem(STORAGE_SEL) || '{}'),
+        stats: history,
+        bookmarks,
+        customPresets,
+        opts: JSON.parse(localStorage.getItem(STORAGE_OPTS) || '{}')
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `f2l-trainer-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackup(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      ev.target.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.stats)) {
+            history = data.stats;
+            saveStats();
+          }
+          if (Array.isArray(data.bookmarks)) {
+            bookmarks = data.bookmarks;
+            saveBookmarks();
+          }
+          if (Array.isArray(data.customPresets)) {
+            customPresets = data.customPresets;
+            saveCustomPresets();
+          }
+          if (data.selection && typeof data.selection === 'object') {
+            for (const item of F2L_DATA) {
+              selection[item.id] = new Set(Array.isArray(data.selection[item.id]) ? data.selection[item.id] : []);
+            }
+            saveSelection();
+          }
+          renderCustomPresets();
+          renderBookmarks();
+          renderCaseSelector();
+          renderStats();
+          renderFocusBanner();
+          nextCase();
+          alert(`匯入成功！共載入 ${history.length} 筆練習紀錄與 ${bookmarks.length} 筆收藏。`);
+        } catch (err) {
+          alert('備份檔格式錯誤，無法匯入。');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function clearAllStats() {
+      if (!confirm('確定要清除所有歷史計時紀錄嗎？')) return;
+      history = [];
+      saveStats();
+      timerDigits.textContent = '0.00';
+      renderStats();
+      renderCaseSelector();
+    }
+
+    // Bind option toggles
+    ['optRandomAuf', 'optComplexScramble', 'optBlindLabel', 'optSmartWeight', 'optHidePreview', 'optShowLL'].forEach(id => {
+      document.getElementById(id).addEventListener('change', () => {
+        syncToggleStyles();
+        saveOpts();
+        if (id === 'optComplexScramble' && current) {
+          generateCase(current.id, current.slot, current.auf);
+        }
+        if (id === 'optShowLL' && current) renderCurrent();
+        if (id === 'optBlindLabel' && current) {
+          current.revealed = !document.getElementById('optBlindLabel').checked;
+          renderCurrent();
+        }
+      });
+    });
+
+    // Init
+    loadState();
+    renderCustomPresets();
+    renderBookmarks();
+    renderCaseSelector();
+    renderFocusBanner();
+    nextCase();
+  </script>
+</body>
+</html>
